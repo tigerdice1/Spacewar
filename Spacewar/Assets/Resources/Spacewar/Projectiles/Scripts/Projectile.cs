@@ -30,7 +30,7 @@ public class Projectile : MonoBehaviourPunCallbacks
         set =>  value = _projectileDamage;
         get => _projectileDamage;
     }
-    protected void Initailze(){
+    protected void Initalize(){
         this.transform.SetParent(null);
         _rigidbody= this.GetComponent<Rigidbody>();
         _rigidbody.AddRelativeForce(Vector3.forward * _projectileVelocity * _rigidbody.mass * 10f);
@@ -58,7 +58,7 @@ public class Projectile : MonoBehaviourPunCallbacks
     }
     // Start is called before the first frame update
     protected virtual void Start(){
-        Initailze(); 
+        Initalize(); 
     }
 
     // Update is called once per frame

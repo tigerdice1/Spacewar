@@ -9,7 +9,7 @@ public class Wrench : PickableItem
         var player = ownPlayer.gameObject.GetComponent<PlayerBase>();
         if(player != null){
             if(powerGenerator!= null){
-                powerGenerator.FixObject(player.FixSkill);
+                powerGenerator.StartRepair(player.FixSkill);
             }
         }
         

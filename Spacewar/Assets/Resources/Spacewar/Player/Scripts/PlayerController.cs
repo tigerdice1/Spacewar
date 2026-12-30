@@ -129,7 +129,7 @@ public class PlayerController : MonoBehaviourPunCallbacks
         TriggerObject = null;
     }
 
-    private void MouseClickEvent(){
+    private void HandleLeftMouseClick(){
         if (Input.GetMouseButtonDown(0)){
             var controllable = _controlObject.GetComponent<IControllable>();
             controllable?.HandleLeftMouseClick(this);
@@ -144,7 +144,7 @@ public class PlayerController : MonoBehaviourPunCallbacks
         }
     }
 
-    private void CheckKeyInput(){
+    private void HandleKeyboardInput(){
         if (Input.GetKeyDown(KeyCode.E)){
             if(TriggerObject != null){
                 // 오브젝트 판정인 트리거일 시 
@@ -225,8 +225,8 @@ public class PlayerController : MonoBehaviourPunCallbacks
     // Update is called once per frame
     void Update(){
         if(IsMine){
-            CheckKeyInput();
-            MouseClickEvent();
+            HandleKeyboardInput();
+            HandleLeftMouseClick();
         }
     }
 

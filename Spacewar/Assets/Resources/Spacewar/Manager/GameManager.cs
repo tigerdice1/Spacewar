@@ -47,7 +47,7 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     #endregion Public Properties
 
-    private void SetPlayerTeam(){
+    private void GroupPlayersByTeam(){
         Player[] players = PhotonNetwork.PlayerList;
         foreach(Player player in players){
             if(player.CustomProperties.ContainsKey("Team")){
@@ -116,7 +116,7 @@ public class GameManager : MonoBehaviourPunCallbacks
             //SpawnDebugPlayer();
         }
         else if(PhotonNetwork.IsConnected){
-            SetPlayerTeam();
+            GroupPlayersByTeam();
             SpawnPlayer(); 
         }
         

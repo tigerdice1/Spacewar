@@ -15,8 +15,8 @@ public class HostGamePanel : MonoBehaviour
     {
         _startServerButton.onClick.AddListener(MainMenuController.Instance().OnHostStartButtonClicked);
         _backButton.onClick.AddListener(MainMenuController.Instance().OnHostBackButtonClicked);
-        _serverNameInputField.onEndEdit.AddListener(NetworkManager.Instance().SetServerName);
-        _serverMaxPlayersInputField.onEndEdit.AddListener(NetworkManager.Instance().SetMaxPlayer);
+        _serverNameInputField.onEndEdit.AddListener(NetworkManager.Instance().SetRoomName);
+        _serverMaxPlayersInputField.onEndEdit.AddListener(NetworkManager.Instance().SetMaxPlayersFromText);
     }
     void Awake(){
         for (int i = 0; i < transform.childCount; i++){

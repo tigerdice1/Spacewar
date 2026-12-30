@@ -24,22 +24,22 @@ public class FixableObjects : MonoBehaviourPunCallbacks
     }
     protected virtual void Initialize(){
     }
-    protected IEnumerator FixDurabilityCoroutine(float skill){
+    protected IEnumerator RepairOverTime(float skill){
         while (!CustomTypes.MathExt.Approximately(_durability, 100f)){
             _durability = Mathf.Lerp(_durability, 100f, Time.deltaTime * skill);
             yield return null;
         }
         _durability = 100f;        
     }
-    public void FixObject(float skill){
-        _fixObjectCoroutine = StartCoroutine(FixDurabilityCoroutine(skill));
+    public void StartRepair(float skill){
+        _fixObjectCoroutine = StartCoroutine(RepairOverTime(skill));
     }
-    public void StopFixObject(){
+    public void StopRepair(){
         if(_fixObjectCoroutine!= null){
             StopCoroutine(_fixObjectCoroutine);
         }
     }
-    protected virtual void Aging(){
+    protected virtual void ApplyWear(){
         _durability = Mathf.Lerp(_durability, 0.0f, Time.deltaTime * 0.002f);
         if(_durability <= 0f){
             _durability = 0f;
@@ -47,6 +47,6 @@ public class FixableObjects : MonoBehaviourPunCallbacks
     }
 
     protected virtual void Update(){
-        Aging();
+        ApplyWear();
     }
 }

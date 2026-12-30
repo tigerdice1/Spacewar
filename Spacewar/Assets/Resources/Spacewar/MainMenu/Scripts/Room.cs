@@ -24,7 +24,7 @@ public class Room : MonoBehaviourPunCallbacks
             AddPlayerToTeam(player);
         }
     }
-    private void UpdatePlayerProperties(Transform team, Player targetPlayer){
+    private void SetPlayerTeam(Transform team, Player targetPlayer){
         if (PhotonNetwork.IsConnectedAndReady && PhotonNetwork.InRoom){
             Heshtable customPropertise = 
             team == TeamListContents[0] ? 
@@ -52,14 +52,14 @@ public class Room : MonoBehaviourPunCallbacks
         Transform teamToAdd = TeamListContents[0].childCount <= TeamListContents[1].childCount ? TeamListContents[0] : TeamListContents[1];
         GameObject go = Instantiate(_playerListItem, teamToAdd);
         PlayerListItem newitem = go.GetComponent<PlayerListItem>();
-        UpdatePlayerProperties(teamToAdd, player);
+        SetPlayerTeam(teamToAdd, player);
         newitem.Player = player;
     }
 
     private void AddPlayerToTeam(Player player, Transform teamToAdd){
         GameObject go = Instantiate(_playerListItem, teamToAdd);
         PlayerListItem newitem = go.GetComponent<PlayerListItem>();
-        UpdatePlayerProperties(teamToAdd, player);
+        SetPlayerTeam(teamToAdd, player);
         newitem.Player = player;
     }
 

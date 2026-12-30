@@ -77,8 +77,8 @@ public class PowerGenerator : FixableObjects, IPunObservable{
 
     #region Protected Methods
 
-    protected override void Aging(){
-        base.Aging();
+    protected override void ApplyWear(){
+        base.ApplyWear();
         if(_durability <= 0f){
             _durability = 0f;
             IsPowered = false;
@@ -155,7 +155,7 @@ public class PowerGenerator : FixableObjects, IPunObservable{
             ShutdownIfOutOfFuel();
             ConsumeFuelAndUpdateOutput();
             UpdateOverheatState();
-            Aging();
+            ApplyWear();
         }
     }
     protected void FixedUpdate(){

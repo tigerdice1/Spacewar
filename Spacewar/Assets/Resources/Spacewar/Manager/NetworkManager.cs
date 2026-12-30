@@ -40,7 +40,7 @@ public class NetworkManager : MonoBehaviourPunCallbacks
         get => _playerName;
     }
 
-    public void SetServerName(string serverName){
+    public void SetRoomName(string serverName){
         this._serverName = serverName;
     }
 
@@ -48,7 +48,7 @@ public class NetworkManager : MonoBehaviourPunCallbacks
         get => _serverName;
     }
 
-    public void SetMaxPlayer(string maxPlayers){
+    public void SetMaxPlayersFromText(string maxPlayers){
         byte mp;
         byte.TryParse(maxPlayers, out mp);
         this._maxPlayers = mp;
