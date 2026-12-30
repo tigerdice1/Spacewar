@@ -31,7 +31,7 @@ namespace Photon.Pun.Demo.Hub
 	        {
 	            if (instance == null)
 	            {
-					instance = FindObjectOfType(typeof (ToDemoHubButton)) as ToDemoHubButton;
+					instance = FindAnyObjectByType<ToDemoHubButton>();
 	            }
 
 	            return instance;

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _inventoryItems:
   - _quantity: 0
-    _item: {fileID: 11400000, guid: 6c1091e30f3737b4eb3c4521a32fb432, type: 2}
+    _item: {fileID: 11400000, guid: 22f846eed3d23de41a5a5e9f8773dc04, type: 2}
   - _quantity: 0
     _item: {fileID: 0}
   - _quantity: 0

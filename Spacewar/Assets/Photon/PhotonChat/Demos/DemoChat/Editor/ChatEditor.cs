@@ -62,7 +62,7 @@ public class ChatEditor : EditorWindow
     {
         if (this.cGui == null)
         {
-            cGui = FindObjectOfType<ChatGui>();
+            cGui = FindAnyObjectByType<ChatGui>();
         }
 
         GUI.skin.label.wordWrap = true;

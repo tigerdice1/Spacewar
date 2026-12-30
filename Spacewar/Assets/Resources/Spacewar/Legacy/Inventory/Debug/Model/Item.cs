@@ -10,9 +10,6 @@ namespace PlayerInven.Model
         private bool _isStackable;
 
         [SerializeField]
-        private int _id => GetInstanceID();
-
-        [SerializeField]
         private int _maxStackSize =1;
 
         [SerializeField]
@@ -31,10 +28,8 @@ namespace PlayerInven.Model
             get => _isStackable; 
         }
 
-        public int GetID{
-            get => _id;
-        }
-        
+        public EntityId GetID => GetEntityId();
+
         public int MaxStackSize{
             get => _maxStackSize;
             set => _maxStackSize = value;

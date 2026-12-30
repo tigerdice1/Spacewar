@@ -97,7 +97,7 @@ public class NetworkManager : MonoBehaviourPunCallbacks
     /* CreateRoom Function. Must ConnectedToMaster to be loaded*/
     public void CreateRoom(){
         MainMenuController.Instance().UpdateLoadingPanel("Creating Host Server...");
-        _serverName = (_serverName.Equals(string.Empty)) ? "Room " + Random.Range(1000, 10000) : _serverName;
+        _serverName = string.IsNullOrEmpty(_serverName) ? "Room " + Random.Range(1000, 10000) : _serverName;
         _maxPlayers = (byte) Mathf.Clamp(_maxPlayers, 2, 12);
         RoomOptions options = new RoomOptions {MaxPlayers = _maxPlayers, PlayerTtl = 10000, IsVisible = true, IsOpen = true};
         PhotonNetwork.CreateRoom(_serverName, options, null);
@@ -105,7 +105,7 @@ public class NetworkManager : MonoBehaviourPunCallbacks
 
     public override void OnCreatedRoom(){
         MainMenuController.Instance().UpdateLoadingPanel("Host Server Created.");
-        SceneLoader.Instance().LoadLocalScene("Room");
+        // Hosts and guests both enter the scene from OnJoinedRoom.
     }
     // CreateRoom Function. Must ConnectedToMaster to be loaded//
     /* JoinRoom Function. Must ConnectedToMaster to be loaded*/

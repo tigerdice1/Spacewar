@@ -22,7 +22,7 @@ public class UI_MainShip : UI_Base
         if (VelocityText != null){
             Throttle = Ship.Throttle;
             
-            VelocityText.text = "Velocity: " + Rigidbody.velocity.magnitude;
+            VelocityText.text = "Velocity: " + Rigidbody.linearVelocity.magnitude;
         }
     }
     // Start is called before the first frame update

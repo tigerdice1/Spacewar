@@ -58,7 +58,7 @@ namespace Photon.Pun.Demo.Asteroids
 
                     if (PhotonNetwork.IsMasterClient)
                     {
-                        FindObjectOfType<LobbyMainPanel>().LocalPlayerPropertiesUpdated();
+                        FindAnyObjectByType<LobbyMainPanel>().LocalPlayerPropertiesUpdated();
                     }
                 });
             }

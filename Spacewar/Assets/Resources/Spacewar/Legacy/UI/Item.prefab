@@ -152,7 +152,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f4260e74c78a214b83f0353bf7630e1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _invenItem: {fileID: 11400000, guid: 6c1091e30f3737b4eb3c4521a32fb432, type: 2}
+  _invenItem: {fileID: 11400000, guid: 22f846eed3d23de41a5a5e9f8773dc04, type: 2}
   _quantity: 3
   _audioSource: {fileID: 4169021617779673969}
   _duration: 0.3

@@ -82,7 +82,7 @@ public class ShipBase : MonoBehaviour, IControllable
         _rigidbody.AddRelativeForce(Vector3.forward * Throttle/100 * Acceleration);
         _rigidbody.AddRelativeForce(force.normalized * Acceleration);
 
-        _rigidbody.velocity = Vector3.ClampMagnitude(_rigidbody.velocity, MaxVelocity);
+        _rigidbody.linearVelocity = Vector3.ClampMagnitude(_rigidbody.linearVelocity, MaxVelocity);
     }
 
     public void Look(PlayerController controller, float maxRotationSpeed, bool useSlerp){

@@ -2977,14 +2977,14 @@ namespace Photon.Pun
         }
 
 
-        /// <summary>Finds the GameObjects with Components of a specific type (using FindObjectsOfType).</summary>
+        /// <summary>Finds the GameObjects with Components of a specific type (using FindObjectsByType).</summary>
         /// <param name="type">Type must be a Component</param>
         /// <returns>HashSet with GameObjects that have a specific type of Component.</returns>
         public static HashSet<GameObject> FindGameObjectsWithComponent(Type type)
         {
             HashSet<GameObject> objectsWithComponent = new HashSet<GameObject>();
 
-            Component[] targetComponents = (Component[]) GameObject.FindObjectsOfType(type);
+            Component[] targetComponents = (Component[]) GameObject.FindObjectsByType(type);
             for (int index = 0; index < targetComponents.Length; index++)
             {
                 if (targetComponents[index] != null)
@@ -3289,7 +3289,7 @@ namespace Photon.Pun
         /// <remarks>This is done in this class, because the Editor assembly can't access PhotonHandler.</remarks>
         public static void InternalCleanPhotonMonoFromSceneIfStuck()
         {
-            PhotonHandler[] photonHandlers = GameObject.FindObjectsOfType(typeof(PhotonHandler)) as PhotonHandler[];
+            PhotonHandler[] photonHandlers = GameObject.FindObjectsByType<PhotonHandler>();
             if (photonHandlers != null && photonHandlers.Length > 0)
             {
                 Debug.Log("Cleaning up hidden PhotonHandler instances in scene. Please save the scene to fix the problem.");

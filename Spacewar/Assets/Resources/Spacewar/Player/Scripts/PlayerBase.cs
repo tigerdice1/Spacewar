@@ -79,16 +79,16 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IControllable, IPunObservab
         {
             stream.SendNext(_rigidbody.position);
             stream.SendNext(_rigidbody.rotation);
-            stream.SendNext(_rigidbody.velocity);
+            stream.SendNext(_rigidbody.linearVelocity);
         }
         else if ( stream.IsReading )
         {
             _networkPosition = (Vector3) stream.ReceiveNext();
             _networkRotation = (Quaternion) stream.ReceiveNext();
-            _rigidbody.velocity = (Vector3) stream.ReceiveNext();
+            _rigidbody.linearVelocity = (Vector3) stream.ReceiveNext();
 
-            float lag = Mathf.Abs((float) (PhotonNetwork.Time - info.timestamp));
-            _rigidbody.position += _rigidbody.velocity * lag;
+            float lag = Mathf.Abs((float) (PhotonNetwork.Time - info.SentServerTime));
+            _rigidbody.position += _rigidbody.linearVelocity * lag;
         }
     }
     public virtual void DropItemAnimation(){
@@ -145,9 +145,9 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IControllable, IPunObservab
         }
         Vector3 movement = new Vector3(moveHorizontal, 0.0f, moveVertical);
 
-        Vector3 newVelocity = new Vector3(movement.x * PlayerSpeed, _rigidbody.velocity.y, movement.z * PlayerSpeed);
+        Vector3 newVelocity = new Vector3(movement.x * PlayerSpeed, _rigidbody.linearVelocity.y, movement.z * PlayerSpeed);
 
-        _rigidbody.velocity = newVelocity;
+        _rigidbody.linearVelocity = newVelocity;
         
     }
 
@@ -160,7 +160,7 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IControllable, IPunObservab
     }
 
     public void UpdateAnimation(PlayerController controller){
-        Vector3 localVelocity = transform.InverseTransformDirection(_rigidbody.velocity);
+        Vector3 localVelocity = transform.InverseTransformDirection(_rigidbody.linearVelocity);
         float forwardSpeed = localVelocity.z;
         float lateralSpeed = localVelocity.x;
         _animator.SetFloat("ForwardSpeed", forwardSpeed);

@@ -2029,6 +2029,7 @@ GameObject:
   - component: {fileID: 1669558859}
   - component: {fileID: 1669558858}
   - component: {fileID: 1669558857}
+  - component: {fileID: 1669558861}
   m_Layer: 5
   m_Name: TurretUI
   m_TagString: Untagged
@@ -2036,6 +2037,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1669558861
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1669558856}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8a23e0b5e892ff4fb8bff68df532a8e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  UICanvasGroup: {fileID: 1669558857}
 --- !u!225 &1669558857
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -2526,7 +2540,7 @@ PrefabInstance:
     - target: {fileID: 4019415682648054654, guid: a44d79bda608d614c97ff9313b731c69, type: 3}
       propertyPath: _consoleUI
       value: 
-      objectReference: {fileID: 1669558856}
+      objectReference: {fileID: 1669558861}
     - target: {fileID: 4019415682648054654, guid: a44d79bda608d614c97ff9313b731c69, type: 3}
       propertyPath: _ownerShip
       value: 
