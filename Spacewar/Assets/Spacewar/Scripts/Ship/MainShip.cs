@@ -78,28 +78,28 @@ public class MainShip : MonoBehaviour{
     후방(0.0f, 0.0f, -1.0f)
     좌측(-1.0f, 0.0f, 0.0f)
     우측(1.0f, 0.0f, 0.0f)
-    Debug.Log(rid.velocity);
+    Debug.Log(rid.linearVelocity);
     전진(0.0f, 0.0f, 1.0f)
     후진(0.0f, 0.0f, -1.0f)
     좌측(-1.0f, 0.0f, 0.0f)
     우측(1.0f, 0.0f, 0.0f)
 */
     void ReverseThrusterForward(Rigidbody rb){
-        if(rb.velocity.z > 0.0f){ // 게임화면 기준 상단이동
-            rb.AddRelativeForce(Vector3.back * rb.transform.forward.z * rb.velocity.magnitude);
-            rb.AddRelativeForce(Vector3.right * rb.transform.forward.x * rb.velocity.magnitude);
+        if(rb.linearVelocity.z > 0.0f){ // 게임화면 기준 상단이동
+            rb.AddRelativeForce(Vector3.back * rb.transform.forward.z * rb.linearVelocity.magnitude);
+            rb.AddRelativeForce(Vector3.right * rb.transform.forward.x * rb.linearVelocity.magnitude);
         }
-        if(rb.velocity.z < 0.0f){ // 게임화면 기준 하단이동
-            rb.AddRelativeForce(Vector3.forward * rb.transform.forward.z * rb.velocity.magnitude);
-            rb.AddRelativeForce(Vector3.left * rb.transform.forward.x * rb.velocity.magnitude);
+        if(rb.linearVelocity.z < 0.0f){ // 게임화면 기준 하단이동
+            rb.AddRelativeForce(Vector3.forward * rb.transform.forward.z * rb.linearVelocity.magnitude);
+            rb.AddRelativeForce(Vector3.left * rb.transform.forward.x * rb.linearVelocity.magnitude);
         }
-        if(rb.velocity.x < 0.0f){ // 게임화면 기준 좌측이동
-            rb.AddRelativeForce(Vector3.right * rb.transform.forward.z * rb.velocity.magnitude);
-            rb.AddRelativeForce(Vector3.forward * rb.transform.forward.x * rb.velocity.magnitude);
+        if(rb.linearVelocity.x < 0.0f){ // 게임화면 기준 좌측이동
+            rb.AddRelativeForce(Vector3.right * rb.transform.forward.z * rb.linearVelocity.magnitude);
+            rb.AddRelativeForce(Vector3.forward * rb.transform.forward.x * rb.linearVelocity.magnitude);
         }
-        if(rb.velocity.x > 0.0f){ // 게임화면 기준 우측이동
-            rb.AddRelativeForce(Vector3.left * rb.transform.forward.z * rb.velocity.magnitude);
-            rb.AddRelativeForce(Vector3.back * rb.transform.forward.x * rb.velocity.magnitude);
+        if(rb.linearVelocity.x > 0.0f){ // 게임화면 기준 우측이동
+            rb.AddRelativeForce(Vector3.left * rb.transform.forward.z * rb.linearVelocity.magnitude);
+            rb.AddRelativeForce(Vector3.back * rb.transform.forward.x * rb.linearVelocity.magnitude);
         }
     }
     

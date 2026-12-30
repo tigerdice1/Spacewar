@@ -103,23 +103,23 @@ public class PlayerController : MonoBehaviour
             _controlObject.GetComponent<MainShip>().IsReverseThrusterActive = true;
         } 
         float MaxVelocity = _controlObject.GetComponent<MainShip>().Speed;
-        if(rid.velocity.x > MaxVelocity){
-            rid.velocity = new Vector3(MaxVelocity, rid.velocity.y, rid.velocity.z);
+        if(rid.linearVelocity.x > MaxVelocity){
+            rid.linearVelocity = new Vector3(MaxVelocity, rid.linearVelocity.y, rid.linearVelocity.z);
         }
-        if(rid.velocity.x < (MaxVelocity * - 1)){
-            rid.velocity = new Vector3(MaxVelocity * -1, rid.velocity.y, rid.velocity.z);
+        if(rid.linearVelocity.x < (MaxVelocity * - 1)){
+            rid.linearVelocity = new Vector3(MaxVelocity * -1, rid.linearVelocity.y, rid.linearVelocity.z);
         }
-        if(rid.velocity.y > MaxVelocity){
-            rid.velocity = new Vector3(rid.velocity.x, MaxVelocity, rid.velocity.z);
+        if(rid.linearVelocity.y > MaxVelocity){
+            rid.linearVelocity = new Vector3(rid.linearVelocity.x, MaxVelocity, rid.linearVelocity.z);
         }
-        if(rid.velocity.y < (MaxVelocity * - 1)){
-            rid.velocity = new Vector3(rid.velocity.x, MaxVelocity  * -1, rid.velocity.z);
+        if(rid.linearVelocity.y < (MaxVelocity * - 1)){
+            rid.linearVelocity = new Vector3(rid.linearVelocity.x, MaxVelocity  * -1, rid.linearVelocity.z);
         } 
-        if(rid.velocity.z > MaxVelocity){
-            rid.velocity = new Vector3(rid.velocity.x, rid.velocity.y, MaxVelocity);
+        if(rid.linearVelocity.z > MaxVelocity){
+            rid.linearVelocity = new Vector3(rid.linearVelocity.x, rid.linearVelocity.y, MaxVelocity);
         }
-        if(rid.velocity.z < (MaxVelocity * - 1)){
-            rid.velocity = new Vector3(rid.velocity.x, rid.velocity.y, MaxVelocity  * -1);
+        if(rid.linearVelocity.z < (MaxVelocity * - 1)){
+            rid.linearVelocity = new Vector3(rid.linearVelocity.x, rid.linearVelocity.y, MaxVelocity  * -1);
         }
     }
     private void CheckKeyInput(){
