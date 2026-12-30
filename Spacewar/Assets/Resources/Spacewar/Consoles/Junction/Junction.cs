@@ -11,7 +11,7 @@ public class Junction : FixableObjects
     private PowerGenerator _generatorConsole;
     [SerializeField]
     private List<Electricity> _connectedObjectsList;
-    private void UpdatePowerConsumption(){
+    private void CalculateTotalPowerConsumption(){
         TotalPowerConsumption = 0f;
         if (_connectedObjectsList != null){
             foreach (var obj in _connectedObjectsList){
@@ -21,7 +21,7 @@ public class Junction : FixableObjects
             }
         }
     }
-    private void CheckPowerState(){
+    private void UpdateConsumerPowerStates(){
         if (_generatorConsole != null && _generatorConsole.IsPowered){
             if (_connectedObjectsList != null){
                 foreach (var obj in _connectedObjectsList){
@@ -43,19 +43,19 @@ public class Junction : FixableObjects
             }
         }
     }
-    private void SyncPowerFromGenerator(){
+    private void SendDemandToGenerator(){
         if (_generatorConsole != null){
-            _generatorConsole.SyncPower(TotalPowerConsumption);
+            _generatorConsole.UpdateLoadFromDemand(TotalPowerConsumption);
         }
     }
 
     // Update is called once per frame
     protected override void Update(){
         base.Update();
-        CheckPowerState();
-        UpdatePowerConsumption();
+        UpdateConsumerPowerStates();
+        CalculateTotalPowerConsumption();
         if(_durability > 0f){
-            SyncPowerFromGenerator();
+            SendDemandToGenerator();
         }
     }
 }

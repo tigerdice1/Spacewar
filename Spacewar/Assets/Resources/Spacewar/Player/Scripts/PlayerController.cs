@@ -132,7 +132,7 @@ public class PlayerController : MonoBehaviourPunCallbacks
     private void MouseClickEvent(){
         if (Input.GetMouseButtonDown(0)){
             var controllable = _controlObject.GetComponent<IControllable>();
-            controllable?.HandleMouseClick(this);
+            controllable?.HandleLeftMouseClick(this);
             UIController.GetPlayerUI().gameObject.GetComponent<UI_Player>().GetClickedUIElement();
         }
 

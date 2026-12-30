@@ -43,7 +43,7 @@ public class ShipBase : MonoBehaviour, IControllable
         get => _targetObject;
     }
 
-    protected void ChcekLoadedMissileRooms(){
+    protected void RefreshLoadedMissileRooms(){
         if(_missileRooms.Count == 0){
             return;
         }
@@ -56,7 +56,7 @@ public class ShipBase : MonoBehaviour, IControllable
             }
         } 
     }
-    protected void CalcAngularSpeed(){
+    protected void UpdateAngularSpeed(){
         Quaternion currentRotation = transform.rotation;
         Quaternion deltaRotation = currentRotation * Quaternion.Inverse(_previousRotation);
 
@@ -89,7 +89,7 @@ public class ShipBase : MonoBehaviour, IControllable
         controller.LookAtCursor(maxRotationSpeed, useSlerp);
     }
 
-    public void HandleMouseClick(PlayerController controller){
+    public void HandleLeftMouseClick(PlayerController controller){
         var missileRooms = GetLoadedMissileRooms();
         foreach (var room in missileRooms){
             room.LaunchMissile();

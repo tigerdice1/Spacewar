@@ -13,7 +13,7 @@ public class Turret : MonoBehaviour, IControllable
     private float _rpm;
     [SerializeField]
     private GameObject _bulletPrefab;
-    [SerializeField]
+    [SerializeField]    
     private List<Transform> _bulletSpawnPoints = new List<Transform>();
     private int _fireIndex = 0;
     private bool _isFiring = false;
@@ -53,7 +53,7 @@ public class Turret : MonoBehaviour, IControllable
         controller.LookAtCursor(maxRotationSpeed, false);
     }
 
-    public void HandleMouseClick(PlayerController controller){
+    public void HandleLeftMouseClick(PlayerController controller){
         IsFiring = true;
     }
 

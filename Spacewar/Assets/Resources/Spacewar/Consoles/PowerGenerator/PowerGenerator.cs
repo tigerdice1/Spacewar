@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Photon.Pun;
 using Photon.Realtime;
+
 public class PowerGenerator : FixableObjects, IPunObservable{
     #region Public Variables
 
@@ -60,10 +61,10 @@ public class PowerGenerator : FixableObjects, IPunObservable{
     public void SetGeneratorState(bool isOn){
         IsPowered = isOn;
     }
-    public void FillFuel(){
-        CurrentFuel = MaxFuel;
+    public void Refuel(float fuelAmount){
+        CurrentFuel = fuelAmount;
     }
-    public void SyncPower(float powerUsage){
+    public void UpdateLoadFromDemand(float powerUsage){
         // 목표로드율을 구합니다.
         // 목표로드율은 0% 보다 낮거나 100% 보다 클 수 없으므로 Clamp로 범위를 제한합니다.
         // 현재로드율을 목표로드율까지 서서히 조정합니다.
@@ -88,7 +89,7 @@ public class PowerGenerator : FixableObjects, IPunObservable{
 
     #region Private Methods
     
-    private void UpdateThermal(){
+    private void UpdateTemperture(){
         // 전원이 켜진 상태이고 로드율이 50% 보다 높을경우, 5000도까지 로드율에 비례해서 서서히 증가
         // 50% 보다 적을경우, 2500도까지 서서히 감소
         // 전원이 꺼질 경우 0도까지 온도 감소
@@ -101,7 +102,7 @@ public class PowerGenerator : FixableObjects, IPunObservable{
             CurrentThermal = Mathf.Lerp(CurrentThermal, 0.0f, Time.deltaTime * 0.5f);
         }
     }
-    private void CheckGeneratorThermal(){
+    private void UpdateOverheatState(){
         // 현재 온도가 임계온도보다 높을 경우 임계온도 타이머 작동
         // 현재 온도가 임계온도보다 낮아지면 임계온도 타이머 초기화
         // 임계온도 타이머가 지정된 시간만큼 경과시 액션
@@ -126,14 +127,14 @@ public class PowerGenerator : FixableObjects, IPunObservable{
         // 추가 액션 구현 필요
     }
 
-    private void CheckFuelAmount(){
+    private void ShutdownIfOutOfFuel(){
         // 현재 연료량이 0 이하라면 발전기의 전원을 끕니다.
         if (CurrentFuel <= 0.0f){
             CurrentFuel = 0.0f;
             IsPowered = false;
         }
     }
-    private void CalculateOutputPower(){
+    private void ConsumeFuelAndUpdateOutput(){
         // 현재로드율 / (효율^2) 만큼 현재 연료량에서 뺍니다.
         // 출력은 최대출력 / 100 * 현재로드율
         CurrentFuel -= Load / Mathf.Pow(_efficiency, 2.0f);
@@ -149,11 +150,11 @@ public class PowerGenerator : FixableObjects, IPunObservable{
         Initialize();
     }
     protected override void Update(){
-        UpdateThermal();
+        UpdateTemperture();
         if (IsPowered){
-            CheckFuelAmount();
-            CalculateOutputPower();
-            CheckGeneratorThermal();
+            ShutdownIfOutOfFuel();
+            ConsumeFuelAndUpdateOutput();
+            UpdateOverheatState();
             Aging();
         }
     }

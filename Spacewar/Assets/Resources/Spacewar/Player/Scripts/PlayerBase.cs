@@ -155,7 +155,7 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IControllable, IPunObservab
         controller.LookAtCursor(maxRotationSpeed, useSlerp);
     }
 
-    public void HandleMouseClick(PlayerController controller){
+    public void HandleLeftMouseClick(PlayerController controller){
         // 필요 시 구현
     }
 

@@ -12,11 +12,11 @@ public class MainShip : ShipBase{
 
     // Update is called once per frame
     void Update(){
-        ChcekLoadedMissileRooms();
+        RefreshLoadedMissileRooms();
         
     }
     void FixedUpdate(){
-        CalcAngularSpeed();
+        UpdateAngularSpeed();
         //ReverseThruster();
     }
 }
