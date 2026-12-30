@@ -133,6 +133,7 @@ GameObject:
   - component: {fileID: 61018827}
   - component: {fileID: 61018826}
   - component: {fileID: 61018830}
+  - component: {fileID: 61018831}
   m_Layer: 0
   m_Name: DoorFrame
   m_TagString: Untagged
@@ -237,15 +238,31 @@ MonoBehaviour:
   m_GameObject: {fileID: 61018825}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5ca58cdc068c75944ac72dc9fd01d2f8, type: 3}
+  m_Script: {fileID: 11500000, guid: e8910a0afbeb03148a08f130fa0ac49c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _leftDoor: {fileID: 1898327757}
-  _rightDoor: {fileID: 1686260050}
-  _powerGenerator: {fileID: 536481484}
+  _doors:
+  - {fileID: 1898327757}
+  - {fileID: 1686260050}
   _doorOpenDistance: 2
   _doorOpenSpeed: 3
   _doorCloseTimer: 100
+--- !u!114 &61018831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 61018825}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00a638abaac43ff41bfb66fe29f559c7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _powerConsumption: 0
+  _powerIdle: 0
+  _powerActive: 0
+  _isPowered: 0
 --- !u!1 &245185074
 GameObject:
   m_ObjectHideFlags: 0
@@ -569,23 +586,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 536481482}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 759d71a3f40ff7f4a99b70755eb02876, type: 3}
+  m_Script: {fileID: 11500000, guid: f18dbf192f6e69f4482969cf320e21de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   _ownerShip: {fileID: 0}
   _connectedJunction: {fileID: 1350521196}
-  _triggeredController: {fileID: 0}
   _lightComponent: {fileID: 403041394}
-  _generatorUI: {fileID: 0}
+  _consoleUI: {fileID: 1316116115}
   _efficiency: 90
-  _currentFuel: 0
+  _currentFuel: 150
   _maxFuel: 150
-  _powerOutput: 0
-  _maxPower: 0
+  _outputPower: 0
+  _maxPower: 1500
   _load: 50
   _currentThermal: 0
-  _criticalThermal: 0
-  _criticalThermalTimer: 0
+  _criticalThermal: 3200
+  _criticalThermalTimer: 30
   _isPowered: 0
   _updateCycleTime: 0
 --- !u!136 &536481485
@@ -1048,6 +1064,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0dced2f2deed1a748bffc7f10860d204, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _defaultControlObject: {fileID: 2026724706}
   _controlObject: {fileID: 2026724706}
   _triggerObject: {fileID: 0}
   _userInterface: {fileID: 1463453669}
@@ -1744,8 +1761,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01383172c2710a845a3cf19866df95ba, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _generator: {fileID: 0}
-  _connectedObjectsList: []
+  _generatorConsole: {fileID: 536481484}
+  _connectedObjectsList:
+  - {fileID: 61018831}
 --- !u!65 &1350521197
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2534,8 +2552,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _playerController: {fileID: 832315740}
   _playerSpeed: 5
-  _playerHealthPoint: 0
-  _playerCurrentHealthPoint: 0
+  _playerRotationSpeed: 10
+  _playerMaxHP: 100
+  _playerCurrentHP: 100
 --- !u!136 &2026724708
 CapsuleCollider:
   m_ObjectHideFlags: 0

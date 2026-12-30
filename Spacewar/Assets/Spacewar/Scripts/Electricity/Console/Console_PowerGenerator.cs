@@ -151,19 +151,6 @@ public class Console_PowerGenerator : ConsoleBase
             // 임계온도 도달 후 시간 경과 이후 액션
         }
     }
-    private void OnTriggerEnter(Collider other) {
-        if(other.CompareTag("Player") && _triggeredController == null){
-            _triggeredController = other.GetComponent<PlayerHuman>().PlayerController;
-            _triggeredController.TriggerObject = gameObject;
-        }
-
-    }
-    private void OnTriggerExit(Collider other) {
-        if(other.CompareTag("Player") && _triggeredController != null){
-            _triggeredController.TriggerObject = null;
-            _triggeredController = null;
-        }
-    }
 
     /* Optional Functions */
     private void UpdateGeneratorLight(){

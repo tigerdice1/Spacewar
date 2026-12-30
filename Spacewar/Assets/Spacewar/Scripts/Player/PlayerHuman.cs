@@ -53,7 +53,7 @@ public class PlayerHuman : MonoBehaviour
     void Initalize(){
         _playerMaxHP = 100.0f;
         _playerCurrentHP = _playerMaxHP;
-        _hpSystem.SetMaxHP(_playerMaxHP);
+        if (_hpSystem) _hpSystem.SetMaxHP(_playerMaxHP);
     }
     // Start is called before the first frame update
     void Start(){
@@ -71,6 +71,6 @@ public class PlayerHuman : MonoBehaviour
 
     void TakeDamage(float damage){
         _playerCurrentHP -= damage;
-        _hpSystem.SetHP(_playerCurrentHP);
+        if (_hpSystem) _hpSystem.SetHP(_playerCurrentHP);
     }
 }
