@@ -35,8 +35,6 @@ ExportedObj/
 *.csproj
 *.unityproj
 *.sln
-*.slnx
-/Spacewar/.vscode/
 *.suo
 *.tmp
 *.user
@@ -72,3 +70,7 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Unity 6 local IDE files
+*.slnx
+/Spacewar/.vscode/

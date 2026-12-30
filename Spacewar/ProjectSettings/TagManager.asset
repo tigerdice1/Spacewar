@@ -5,11 +5,14 @@ TagManager:
   serializedVersion: 2
   tags:
   - MainShip
+  - Turret
+  - BulletSpawn
+  - Projectile
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - ShipComponent
   - Water
   - UI
   - Wall
