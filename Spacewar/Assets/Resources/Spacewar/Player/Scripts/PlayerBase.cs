@@ -15,7 +15,7 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IControllable, IPunObservab
     public float PlayerCurrentHP;
     public float PlayerMaxHP;
 
-    public float FixSkill = 100f;
+    public float RepairSkill = 100f;
 
     
     public bool IsPickingUpItem;
@@ -98,15 +98,15 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IControllable, IPunObservab
             AttachedItem = null;
         }
     }
-    public virtual void EquipItemAnimation(int invIndex){
+    public virtual void EquipItemAnimation(int inventoryIndex){
         _animator.SetTrigger("EquipItem");
         if(AttachedItem != null){
             AttachedItem.GetComponent<PickableItem>().DestroyItem();
         }
-        if(Inventory[invIndex].ID == 0){
+        if(Inventory[inventoryIndex].ID == 0){
             return;
         }
-        AttachedItem = ItemManager.Instance().InstantiateItem(Inventory[invIndex].ID, HandBone.position, HandBone.rotation * Quaternion.Euler(0.0f, -90f, 0.0f)).transform;
+        AttachedItem = ItemManager.Instance().InstantiateItem(Inventory[inventoryIndex].ID, HandBone.position, HandBone.rotation * Quaternion.Euler(0.0f, -90f, 0.0f)).transform;
 
 
         photonView.RPC("SetItemAttachment", RpcTarget.AllBuffered, AttachedItem.GetComponent<PhotonView>().ViewID);

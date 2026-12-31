@@ -23,7 +23,7 @@ public class Asteroid : MonoBehaviourPunCallbacks
         get => _asteroidHP;
     }
 
-    private void Initalize(){
+    private void Initialize(){
         _rigidbody = GetComponent<Rigidbody>();
         float scale = Random.Range(1f, 50f);
         _rigidbody.mass = scale * 100f;
@@ -68,7 +68,7 @@ public class Asteroid : MonoBehaviourPunCallbacks
     }
     // Start is called before the first frame update
     void Start(){
-        Initalize();
+        Initialize();
     }
 
     // Update is called once per frame

@@ -14,17 +14,17 @@ public class Turret : MonoBehaviour, IControllable
     [SerializeField]
     private GameObject _bulletPrefab;
     [SerializeField]    
-    private List<Transform> _bulletSpawnPoints = new List<Transform>();
-    private int _fireIndex = 0;
+    private List<Transform> _muzzlePoints = new List<Transform>();
+    private int _nextMuzzleIndex = 0;
     private bool _isFiring = false;
-    private float _fireTimer = 0f;
+    private float _fireElapsedSeconds = 0f;
     private float _secondsPerShot;
     
     public float RotationSpeed => TurretRotationSpeed;
     
     public List<Transform> BulletSpawnPoints{
-        get => _bulletSpawnPoints;
-        set => _bulletSpawnPoints = value;
+        get => _muzzlePoints;
+        set => _muzzlePoints = value;
     }
 
         public bool IsFiring{
@@ -49,8 +49,8 @@ public class Turret : MonoBehaviour, IControllable
         // Turret Wont move.
     }
 
-    public void Look(PlayerController controller, float maxRotationSpeed, bool useSlerp){
-        controller.LookAtCursor(maxRotationSpeed, false);
+    public void Look(PlayerController controller, float rotationInterpolationRate, bool useSlerp){
+        controller.LookAtCursor(rotationInterpolationRate, false);
     }
 
     public void HandleLeftMouseClick(PlayerController controller){
@@ -61,19 +61,19 @@ public class Turret : MonoBehaviour, IControllable
         // 필요 시 구현
     }
 
-    private void Fire(){
-        _fireTimer += Time.deltaTime;
-        if (_fireTimer >= _secondsPerShot)
+    private void UpdateFiring(){
+        _fireElapsedSeconds += Time.deltaTime;
+        if (_fireElapsedSeconds >= _secondsPerShot)
         {
-            if (_bulletSpawnPoints.Count == 0)
+            if (_muzzlePoints.Count == 0)
             {
                 Debug.LogWarning("Bullet Spawn Points are not assigned.");
                 return;
             }
 
             // 순환하여 발사 위치 선택
-            _fireIndex %= _bulletSpawnPoints.Count;
-            Transform spawnPoint = _bulletSpawnPoints[_fireIndex];
+            _nextMuzzleIndex %= _muzzlePoints.Count;
+            Transform spawnPoint = _muzzlePoints[_nextMuzzleIndex];
             GameObject bulletInstance;
              // 탄환 인스턴스 생성
             bulletInstance = PhotonNetwork.Instantiate(PrefabPath.BulletPrefabPath, spawnPoint.position, spawnPoint.rotation);
@@ -85,8 +85,8 @@ public class Turret : MonoBehaviour, IControllable
                 projectile.OwnerShip = _ownerShip;
             }
 
-            _fireTimer = 0f;
-            _fireIndex++;
+            _fireElapsedSeconds = 0f;
+            _nextMuzzleIndex++;
         }
     }
 
@@ -97,7 +97,7 @@ public class Turret : MonoBehaviour, IControllable
     void Update()
     {
         if(_isFiring){
-            Fire();
+            UpdateFiring();
         }
     }
 }

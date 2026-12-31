@@ -16,7 +16,7 @@ public class Human : PlayerBase{
 
 
     // public InventoryObject Inventory{
-    //     set => _inventory = value;
+    //     set => _inventory = healthAmountue;
     //     get => _inventory;
     // }
 
@@ -66,10 +66,10 @@ public class Human : PlayerBase{
         _hpSystem.SetHP(_playerCurrentHP);
     }
 
-    public void AddHealth(int val){
+    public void AddHealth(int healthAmount){
         if(_playerCurrentHP>=_playerMaxHP)
             return;
-        _playerCurrentHP += (float)val;
+        _playerCurrentHP += (float)healthAmount;
         _hpSystem.SetHP(_playerCurrentHP);
     }
     public void Initialize(){
@@ -89,9 +89,9 @@ public class Human : PlayerBase{
     }
     
     protected void Start(){
-        Initalize();
+        Initialize();
     }
-    protected void Initalize(){
+    protected void Initialize(){
         this.PlayerCurrentHP = PlayerMaxHP;
     }
 }

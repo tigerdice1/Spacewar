@@ -11,7 +11,7 @@ public class MissileBase : MonoBehaviour
 
     protected float _rotationSpeed;
 
-    protected GameObject _tgt;
+    protected GameObject _target;
 
     protected bool _isLaunched;
 
@@ -19,7 +19,7 @@ public class MissileBase : MonoBehaviour
         set => _ownerShip = value;
         get => _ownerShip;
     }
-    protected virtual void Initailze(){
+    protected virtual void Initialize(){
         this.transform.SetParent(null);
         _missileDamage = 1.0f;
         _missileVelocity = 50.0f;
@@ -29,7 +29,7 @@ public class MissileBase : MonoBehaviour
 
     // Start is called before the first frame update
     protected void Start(){
-        Initailze();
+        Initialize();
     }
 
     // Update is called once per frame

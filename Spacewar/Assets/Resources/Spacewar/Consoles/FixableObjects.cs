@@ -13,7 +13,7 @@ public class FixableObjects : MonoBehaviourPunCallbacks
     protected GameObject _objectToControl;
     [SerializeField]
     protected UI_Base _consoleUI;
-    protected Coroutine _fixObjectCoroutine;
+    protected Coroutine _repairCoroutine;
     protected float _durability = 100f;
     protected bool _isInteractive = true;
     protected bool _soloUseOnly = true;
@@ -24,19 +24,19 @@ public class FixableObjects : MonoBehaviourPunCallbacks
     }
     protected virtual void Initialize(){
     }
-    protected IEnumerator RepairOverTime(float skill){
+    protected IEnumerator RepairOverTime(float repairSkill){
         while (!CustomTypes.MathExt.Approximately(_durability, 100f)){
-            _durability = Mathf.Lerp(_durability, 100f, Time.deltaTime * skill);
+            _durability = Mathf.Lerp(_durability, 100f, Time.deltaTime * repairSkill);
             yield return null;
         }
         _durability = 100f;        
     }
-    public void StartRepair(float skill){
-        _fixObjectCoroutine = StartCoroutine(RepairOverTime(skill));
+    public void StartRepair(float repairSkill){
+        _repairCoroutine = StartCoroutine(RepairOverTime(repairSkill));
     }
     public void StopRepair(){
-        if(_fixObjectCoroutine!= null){
-            StopCoroutine(_fixObjectCoroutine);
+        if(_repairCoroutine!= null){
+            StopCoroutine(_repairCoroutine);
         }
     }
     protected virtual void ApplyWear(){

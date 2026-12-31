@@ -5,21 +5,21 @@ using UnityEngine;
 public class CameraDontClear : MonoBehaviour
 {
     [SerializeField]
-    private Camera _cam;
+    private Camera _camera;
 
     void Awake()
     {
-        if (_cam == null){
-            _cam = GetComponent<Camera>();
+        if (_camera == null){
+            _camera = GetComponent<Camera>();
         }
         Initialize();
     }
     public void Initialize()
     {
-        _cam.clearFlags = CameraClearFlags.Color;
+        _camera.clearFlags = CameraClearFlags.Color;
     }
     void OnPostRender()
     {
-        _cam.clearFlags = CameraClearFlags.Nothing;
+        _camera.clearFlags = CameraClearFlags.Nothing;
     }
 }

@@ -13,7 +13,7 @@ public class ItemManager : MonoBehaviour
         return _instance;
     }
 
-    public void InitalizeItemList(){
+    public void InitializeItemList(){
         ItemPrefabPathList.Add(PrefabPath.DriverPrefabPath);
         ItemPrefabPathList.Add(PrefabPath.WrenchPrefabPath);
     }
@@ -47,10 +47,10 @@ public class ItemManager : MonoBehaviour
     public void DropItem(Transform transform, int inventoryIndex, PlayerBase itemUser){
         var player = transform.gameObject.GetComponent<PlayerBase>();
         if(player != null){
-            CustomTypes.ItemData itemWillDrop = player.Inventory[inventoryIndex];
-            if(itemWillDrop.ID != 0){
-                PhotonNetwork.Instantiate(FindItemPathByID(itemWillDrop.ID), transform.position, transform.rotation);
-                itemWillDrop.ClearItemData();
+            CustomTypes.ItemData itemToDrop = player.Inventory[inventoryIndex];
+            if(itemToDrop.ID != 0){
+                PhotonNetwork.Instantiate(FindItemPathByID(itemToDrop.ID), transform.position, transform.rotation);
+                itemToDrop.ClearItemData();
             }
         }
         
@@ -63,7 +63,7 @@ public class ItemManager : MonoBehaviour
     }
     // Start is called before the first frame update
     void Start(){
-        InitalizeItemList();
+        InitializeItemList();
     }
 
     // Update is called once per frame

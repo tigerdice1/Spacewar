@@ -9,7 +9,7 @@ public class UI_MainShip : UI_Base
     public TextMeshProUGUI ThrottleText;
     public TextMeshProUGUI VelocityText;
     public float Throttle;
-    private Rigidbody Rigidbody;
+    private Rigidbody _rigidbody;
 
     void UpdateThrottleText(){
         if (ThrottleText != null){
@@ -22,14 +22,14 @@ public class UI_MainShip : UI_Base
         if (VelocityText != null){
             Throttle = Ship.Throttle;
             
-            VelocityText.text = "Velocity: " + Rigidbody.linearVelocity.magnitude;
+            VelocityText.text = "Velocity: " + _rigidbody.linearVelocity.magnitude;
         }
     }
     // Start is called before the first frame update
     protected override void Start(){
         base.Start();
         if(Ship != null){
-            Rigidbody = Ship.gameObject.GetComponent<Rigidbody>();
+            _rigidbody = Ship.gameObject.GetComponent<Rigidbody>();
         }
     }
 

@@ -21,12 +21,12 @@ public class Electricity : MonoBehaviourPunCallbacks
     // 전원은 켜져있지만 사용하지 않는 상태일때의 전력 소모 최대치를 지정하는 변수입니다.
     [SerializeField]
     [Tooltip("전원은 켜져있지만 사용하지 않는 상태일때의 전력 소모 최대치를 지정하는 변수입니다.")]
-    private float _powerIdle;
+    private float _idlePowerConsumption;
 
     // 전원이 켜져있고 사용중일 때 전력 소모 최대치를 지정하는 변수입니다.
     [SerializeField]
     [Tooltip("전원이 켜져있고 사용중일 때 전력 소모 최대치를 지정하는 변수입니다.")]
-    private float _powerActive;
+    private float _activePowerConsumption;
 
     // 전원이 켜져있고 사용중일 때 전력 소모 최대치를 지정하는 변수입니다.
     [SerializeField]
@@ -49,12 +49,12 @@ public class Electricity : MonoBehaviourPunCallbacks
         get => _powerConsumption;
     }
     public float PowerIdle{
-        set => _powerIdle = value;
-        get => _powerIdle;
+        set => _idlePowerConsumption = value;
+        get => _idlePowerConsumption;
     }
     public float PowerActive{
-        set => _powerActive = value;
-        get => _powerActive;
+        set => _activePowerConsumption = value;
+        get => _activePowerConsumption;
     }
 
     public CustomTypes.ElectricState State{
@@ -90,13 +90,13 @@ public class Electricity : MonoBehaviourPunCallbacks
                 if (_playingCoroutine != null){
                     StopCoroutine(_playingCoroutine);
                 }
-                    _playingCoroutine = StartCoroutine(UpdatePowerConsumptionCoroutine(_powerActive));
+                    _playingCoroutine = StartCoroutine(UpdatePowerConsumptionCoroutine(_activePowerConsumption));
                 break;
         }
     }
 
     public void CheckPowerState(){
-        if(_powerConsumption >= _powerIdle * 0.9f){
+        if(_powerConsumption >= _idlePowerConsumption * 0.9f){
             _isPowered = true;
         }
         else{
@@ -115,7 +115,7 @@ public class Electricity : MonoBehaviourPunCallbacks
             if (_playingCoroutine != null){
                 StopCoroutine(_playingCoroutine);
             }
-            _playingCoroutine = StartCoroutine(UpdatePowerConsumptionCoroutine(_powerIdle));
+            _playingCoroutine = StartCoroutine(UpdatePowerConsumptionCoroutine(_idlePowerConsumption));
         }
         else{
             if (_playingCoroutine != null){

@@ -38,11 +38,11 @@ public class UIManager : MonoBehaviourPunCallbacks
     }
 
 
-    public void ShowPlayerUI(bool state){
+    public void SetPlayerUIVisible(bool isVisible){
         if(_playerUICanvasGroup != null){
-            _playerUICanvasGroup.interactable = state;
-            _playerUICanvasGroup.blocksRaycasts = state;
-            _playerUICanvasGroup.alpha = state ? 1f : 0f;
+            _playerUICanvasGroup.interactable = isVisible;
+            _playerUICanvasGroup.blocksRaycasts = isVisible;
+            _playerUICanvasGroup.alpha = isVisible ? 1f : 0f;
         }
     }
 
@@ -54,14 +54,14 @@ public class UIManager : MonoBehaviourPunCallbacks
             IsOtherUIVisible = false;
         }
     }
-    public void SetUIVisible(bool state){
-        _otherUICanvasGroup.interactable = state;
-        _otherUICanvasGroup.blocksRaycasts = state;
-        _otherUICanvasGroup.alpha = state ? 1f : 0f;
-        IsOtherUIVisible = state;
+    public void SetUIVisible(bool isVisible){
+        _otherUICanvasGroup.interactable = isVisible;
+        _otherUICanvasGroup.blocksRaycasts = isVisible;
+        _otherUICanvasGroup.alpha = isVisible ? 1f : 0f;
+        IsOtherUIVisible = isVisible;
     }
 
-    private void Initalize(){
+    private void Initialize(){
         UI_Player uiPlayer = _playerUI.gameObject.GetComponent<UI_Player>();
         Transform slotPosition = uiPlayer.InventorySlotList[0].transform;
         uiPlayer.InventoryPicker.transform.position = slotPosition.position;
@@ -69,7 +69,7 @@ public class UIManager : MonoBehaviourPunCallbacks
     // Start is called before the first frame update
     void Start(){
         if(photonView.IsMine){
-            Initalize();
+            Initialize();
         }
     }
 }

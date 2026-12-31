@@ -7,7 +7,7 @@ public class MainShip : ShipBase{
     
     // Start is called before the first frame update
     void Start(){
-        base.Initalize();
+        base.Initialize();
     }
 
     // Update is called once per frame

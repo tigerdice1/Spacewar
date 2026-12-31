@@ -8,23 +8,23 @@ public class Junction : FixableObjects
 {
     public float TotalPowerConsumption = 0f;
     [SerializeField]
-    private PowerGenerator _generatorConsole;
+    private PowerGenerator _generator;
     [SerializeField]
-    private List<Electricity> _connectedObjectsList;
+    private List<Electricity> _powerConsumers;
     private void CalculateTotalPowerConsumption(){
         TotalPowerConsumption = 0f;
-        if (_connectedObjectsList != null){
-            foreach (var obj in _connectedObjectsList){
-                if (obj != null){
-                    TotalPowerConsumption += obj.PowerConsumption;
+        if (_powerConsumers != null){
+            foreach (Electricity consumer in _powerConsumers){
+                if (consumer != null){
+                    TotalPowerConsumption += consumer.PowerConsumption;
                 }
             }
         }
     }
     private void UpdateConsumerPowerStates(){
-        if (_generatorConsole != null && _generatorConsole.IsPowered){
-            if (_connectedObjectsList != null){
-                foreach (var obj in _connectedObjectsList){
+        if (_generator != null && _generator.IsRunning){
+            if (_powerConsumers != null){
+                foreach (var obj in _powerConsumers){
                     if (obj != null){
                         if (obj.State == CustomTypes.ElectricState.OFF){
                             obj.SetActiveState(CustomTypes.ElectricState.IDLE);
@@ -34,8 +34,8 @@ public class Junction : FixableObjects
             }
         }
         else{
-            if (_connectedObjectsList != null){
-                foreach (var obj in _connectedObjectsList){
+            if (_powerConsumers != null){
+                foreach (var obj in _powerConsumers){
                     if (obj != null){
                         obj.SetActiveState(CustomTypes.ElectricState.OFF);
                     }
@@ -44,8 +44,8 @@ public class Junction : FixableObjects
         }
     }
     private void SendDemandToGenerator(){
-        if (_generatorConsole != null){
-            _generatorConsole.UpdateLoadFromDemand(TotalPowerConsumption);
+        if (_generator != null){
+            _generator.UpdateLoadFromDemand(TotalPowerConsumption);
         }
     }
 

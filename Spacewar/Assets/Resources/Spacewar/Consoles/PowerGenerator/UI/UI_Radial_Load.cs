@@ -16,7 +16,7 @@ public class UI_Radial_Load : UI_RadialBase
     // Update is called once per frame
     void Update(){
         if (PowerGenerator != null){
-            UpdateRotation(PowerGenerator.Load, 0f, PowerGenerator.MaxPower * 1.2f, false);
+            UpdateRotation(PowerGenerator.LoadPercent, 0f, PowerGenerator.RatedPower * 1.2f, false);
         }
     }
 }

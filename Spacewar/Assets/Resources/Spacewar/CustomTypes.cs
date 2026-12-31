@@ -6,10 +6,10 @@ using UnityEngine.UI;
 namespace CustomTypes
 {
     [System.Serializable]
-    public class Coordniate2D{
+    public class Coordinate2D{
         int x;
         int y;
-        Coordniate2D(int x, int y){
+        Coordinate2D(int x, int y){
             this.x = x;
             this.y = y;
         }

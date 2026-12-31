@@ -21,7 +21,7 @@ public class UI_Player : UI_Base
         InventoryPicker.transform.position = slotPosition.position;
     }
 
-    public void GetClickedUIElement(){
+    public void DetectClickedUIElement(){
         GraphicRaycaster graphicRaycaster = PlayerUI.GetComponent<GraphicRaycaster>();
         EventSystem eventSystem = EventSystem.current;
         // PointerEventData 생성 및 마우스 포인터 위치 설정

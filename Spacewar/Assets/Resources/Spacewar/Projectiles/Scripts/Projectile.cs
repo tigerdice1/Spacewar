@@ -9,15 +9,15 @@ public class Projectile : MonoBehaviourPunCallbacks
     [SerializeField]
     protected ShipBase _ownerShip;
     [SerializeField]
-    protected float _projectileVelocity;
+    protected float _launchForceMultiplier;
     [SerializeField]
-    protected float _projectileDamage;
+    protected float _damage;
     protected bool _isLaunched;
 
     [SerializeField]
-    protected float _destoryTimer;
+    protected float _lifetimeSeconds;
 
-    protected float _timer;
+    protected float _elapsedSeconds;
 
     protected Rigidbody _rigidbody;
 
@@ -27,13 +27,13 @@ public class Projectile : MonoBehaviourPunCallbacks
     }
 
     public float ProjectileDamage{
-        set =>  value = _projectileDamage;
-        get => _projectileDamage;
+        set =>  value = _damage;
+        get => _damage;
     }
-    protected void Initalize(){
+    protected void Initialize(){
         this.transform.SetParent(null);
         _rigidbody= this.GetComponent<Rigidbody>();
-        _rigidbody.AddRelativeForce(Vector3.forward * _projectileVelocity * _rigidbody.mass * 10f);
+        _rigidbody.AddRelativeForce(Vector3.forward * _launchForceMultiplier * _rigidbody.mass * 10f);
         
     }
     private void OnCollisionEnter(Collision other) {
@@ -58,13 +58,13 @@ public class Projectile : MonoBehaviourPunCallbacks
     }
     // Start is called before the first frame update
     protected virtual void Start(){
-        Initalize(); 
+        Initialize(); 
     }
 
     // Update is called once per frame
     protected void Update(){
-        _timer += Time.deltaTime;
-        if(_timer >= _destoryTimer){
+        _elapsedSeconds += Time.deltaTime;
+        if(_elapsedSeconds >= _lifetimeSeconds){
             DestroyProjectile();
         }
     }

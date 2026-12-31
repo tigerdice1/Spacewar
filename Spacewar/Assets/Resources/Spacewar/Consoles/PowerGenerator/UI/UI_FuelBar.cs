@@ -20,7 +20,7 @@ public class UI_FuelBar : UI_ProgressBarBase
     // Update is called once per frame
      protected override void Update(){
         if(PowerGenerator!= null){
-            SyncProgressBar(PowerGenerator.CurrentFuel / PowerGenerator.MaxFuel, 5f, false);
+            SyncProgressBar(PowerGenerator.CurrentFuel / PowerGenerator.FuelCapacity, 5f, false);
         }
     }
 }

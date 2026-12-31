@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 using Photon.Pun;
 using Photon.Realtime;
-using Heshtable = ExitGames.Client.Photon.Hashtable;
+using PhotonHashtable = ExitGames.Client.Photon.Hashtable;
 using System.Linq;
 
 public class Room : MonoBehaviourPunCallbacks
@@ -26,14 +26,14 @@ public class Room : MonoBehaviourPunCallbacks
     }
     private void SetPlayerTeam(Transform team, Player targetPlayer){
         if (PhotonNetwork.IsConnectedAndReady && PhotonNetwork.InRoom){
-            Heshtable customPropertise = 
+            PhotonHashtable teamProperties = 
             team == TeamListContents[0] ? 
-            new Heshtable{
+            new PhotonHashtable{
                 {"Team", 0}
-            } : new Heshtable{
+            } : new PhotonHashtable{
                 {"Team", 1}
             };
-            targetPlayer.SetCustomProperties(customPropertise);
+            targetPlayer.SetCustomProperties(teamProperties);
         }
     }
 
@@ -49,18 +49,18 @@ public class Room : MonoBehaviourPunCallbacks
                 }
             }
         }
-        Transform teamToAdd = TeamListContents[0].childCount <= TeamListContents[1].childCount ? TeamListContents[0] : TeamListContents[1];
-        GameObject go = Instantiate(_playerListItem, teamToAdd);
-        PlayerListItem newitem = go.GetComponent<PlayerListItem>();
-        SetPlayerTeam(teamToAdd, player);
-        newitem.Player = player;
+        Transform targetTeamContainer = TeamListContents[0].childCount <= TeamListContents[1].childCount ? TeamListContents[0] : TeamListContents[1];
+        GameObject go = Instantiate(_playerListItem, targetTeamContainer);
+        PlayerListItem newItem = go.GetComponent<PlayerListItem>();
+        SetPlayerTeam(targetTeamContainer, player);
+        newItem.Player = player;
     }
 
-    private void AddPlayerToTeam(Player player, Transform teamToAdd){
-        GameObject go = Instantiate(_playerListItem, teamToAdd);
-        PlayerListItem newitem = go.GetComponent<PlayerListItem>();
-        SetPlayerTeam(teamToAdd, player);
-        newitem.Player = player;
+    private void AddPlayerToTeam(Player player, Transform targetTeamContainer){
+        GameObject go = Instantiate(_playerListItem, targetTeamContainer);
+        PlayerListItem newItem = go.GetComponent<PlayerListItem>();
+        SetPlayerTeam(targetTeamContainer, player);
+        newItem.Player = player;
     }
 
     private Transform RemovePlayerFromTeam(Player player){
@@ -69,8 +69,8 @@ public class Room : MonoBehaviourPunCallbacks
                 PlayerListItem item = child.GetComponent<PlayerListItem>();
                 if (item != null && item.Player == player){
                     Destroy(child.gameObject);
-                    Transform teamToAdd = TeamListContents[0] == team ? TeamListContents[1] : TeamListContents[0];
-                    return teamToAdd;
+                    Transform targetTeamContainer = TeamListContents[0] == team ? TeamListContents[1] : TeamListContents[0];
+                    return targetTeamContainer;
                 }
             }
         }
@@ -93,21 +93,21 @@ public class Room : MonoBehaviourPunCallbacks
         Player[] players = PhotonNetwork.PlayerList;
          foreach(Player player in players){
             if(player.IsLocal){
-                Transform teamToAdd = RemovePlayerFromTeam(player);
-                AddPlayerToTeam(player, teamToAdd);
+                Transform targetTeamContainer = RemovePlayerFromTeam(player);
+                AddPlayerToTeam(player, targetTeamContainer);
             }
          }
     }
 
-    public void StartBtnClicked(){
+    public void OnStartButtonClicked(){
         SceneLoader.Instance().LoadPhotonNetworkScene("MP_TestingChamber");
     }
     // Start is called before the first frame update
     void Start(){
-        if(!NetworkManager.Instance().CheckMasterClient()){
+        if(!NetworkManager.Instance().IsMasterClient()){
             _startButton.gameObject.SetActive(false);
         }
-        _startButton.onClick.AddListener(StartBtnClicked);
+        _startButton.onClick.AddListener(OnStartButtonClicked);
         _quitButton.onClick.AddListener(NetworkManager.Instance().LeaveRoom);
         _switchTeamButton.onClick.AddListener(SwitchTeam);
         UpdatePlayerList();

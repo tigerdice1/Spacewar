@@ -26,21 +26,21 @@ public class MainMenuController : MonoBehaviour{
     private TextMeshProUGUI _loadingPanelText;
     private TextMeshProUGUI _loginErrorText;
 
-    public void ActiveMainPanel(){
+    public void ActivateMainpanel(){
         _mainMenuBtnGroup.gameObject.SetActive(true);
         _loginPanel.gameObject.SetActive(false);
         _hostGamePanel.gameObject.SetActive(false);
         _lobbyPanel.gameObject.SetActive(false);
         _loadingPanel.gameObject.SetActive(false);
     }
-    public void ActiveLoginPanel(){
+    public void ActivateLoginpanel(){
         _mainMenuBtnGroup.gameObject.SetActive(false);
         _loginPanel.gameObject.SetActive(true);
         _hostGamePanel.gameObject.SetActive(false);
         _lobbyPanel.gameObject.SetActive(false);
         _loadingPanel.gameObject.SetActive(false);
     }
-    public void ActiveHostPanel(){
+    public void ActivateHostpanel(){
         _mainMenuBtnGroup.gameObject.SetActive(false);
         _loginPanel.gameObject.SetActive(false);
         _hostGamePanel.gameObject.SetActive(true);
@@ -48,14 +48,14 @@ public class MainMenuController : MonoBehaviour{
         _loadingPanel.gameObject.SetActive(false);
     }
 
-    public void ActiveLobbyPanel(){
+    public void ActivateLobbypanel(){
         _mainMenuBtnGroup.gameObject.SetActive(false);
         _loginPanel.gameObject.SetActive(false);
         _hostGamePanel.gameObject.SetActive(false);
         _lobbyPanel.gameObject.SetActive(true);
         _loadingPanel.gameObject.SetActive(false);
     }
-    public void ActiveLoadingPanel(){
+    public void ActivateLoadingpanel(){
         _mainMenuBtnGroup.gameObject.SetActive(false);
         _loginPanel.gameObject.SetActive(false);
         _hostGamePanel.gameObject.SetActive(false);
@@ -68,7 +68,7 @@ public class MainMenuController : MonoBehaviour{
             return;
         }
         if(!NetworkManager.Instance().PlayerName.Equals("")){
-            ActiveLoadingPanel();
+            ActivateLoadingpanel();
             NetworkManager.Instance().Connect();
         }
         else{
@@ -82,25 +82,25 @@ public class MainMenuController : MonoBehaviour{
 
     public void OnLobbyBackButtonClicked(){
         NetworkManager.Instance().LeaveLobby();
-        ActiveLoadingPanel();
+        ActivateLoadingpanel();
     }
 
     public void OnJoinButtonClicked(){
-        ActiveLoadingPanel();
+        ActivateLoadingpanel();
         NetworkManager.Instance().ConnectToLobby();
     }
 
     public void OnHostButtonClicked(){
-        ActiveHostPanel();
+        ActivateHostpanel();
     }
 
     public void OnHostStartButtonClicked(){
-        ActiveLoadingPanel();
+        ActivateLoadingpanel();
         NetworkManager.Instance().CreateRoom();
     }
 
     public void OnHostBackButtonClicked(){
-        ActiveMainPanel();
+        ActivateMainpanel();
     }
 
     public void SetMainBtnGroupPanelActive(bool active){
@@ -153,8 +153,8 @@ public class MainMenuController : MonoBehaviour{
     }
 
     private void Start(){
-        if(!NetworkManager.Instance().CheckConnectState()){
-            ActiveLoginPanel();
+        if(!NetworkManager.Instance().IsConnected()){
+            ActivateLoginpanel();
         }
     }
     private void Awake(){

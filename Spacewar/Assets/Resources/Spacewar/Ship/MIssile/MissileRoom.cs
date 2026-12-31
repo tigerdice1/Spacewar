@@ -9,7 +9,7 @@ public class MissileRoom : MonoBehaviour
     [SerializeField]
     float _doorTimer;
     [SerializeField]
-    bool _missileLoadSeq;
+    bool _isLoadingMissile;
     [SerializeField]
     bool _isMissileLoaded;
     [SerializeField]
@@ -39,7 +39,7 @@ public class MissileRoom : MonoBehaviour
         get => _isMissileLoaded;
     }
 
-    void Initalize(){
+    void Initialize(){
         _innerDoorLeft = transform.Find("Room_Missile_InnerDoorLeft");
         _innerDoorRight = transform.Find("Room_Missile_InnerDoorRight");
         _outerDoorLeft = transform.Find("Room_Missile_OuterDoorLeft");
@@ -60,13 +60,13 @@ public class MissileRoom : MonoBehaviour
         if(!_isMissileLoaded){
             _innerDoorLeft.position = _innerDoorLeftOpenPosition;
             _innerDoorRight.position = _innerDoorRightOpenPosition;
-            _missileLoadSeq = false;
+            _isLoadingMissile = false;
         }
     }
     public void LaunchMissile(){
-        MissileLaunchSeq();
+        ExecuteMissileLaunchSequence();
     }
-    private void MissileLaunchSeq(){
+    private void ExecuteMissileLaunchSequence(){
         if(_isMissileLoaded){
             _loadedMissile.GetComponent<MissileBase>().OwnerShip = _ownerShip;
             Instantiate(_loadedMissile,_missileSpawn.transform);
@@ -76,12 +76,12 @@ public class MissileRoom : MonoBehaviour
     }
     // Start is called before the first frame update
     void Start(){
-        Initalize();
+        Initialize();
     }
 
     // Update is called once per frame
     void Update(){
-        if(_missileLoadSeq && !_isMissileLoaded){
+        if(_isLoadingMissile && !_isMissileLoaded){
             _doorTimer += Time.deltaTime;
             _outerDoorLeft.position = Vector3.Lerp(_outerDoorLeft.position, _outerDoorLeftClosedPosition, Time.deltaTime);
             _outerDoorRight.position = Vector3.Lerp(_outerDoorRight.position, _outerDoorRightClosedPosition, Time.deltaTime);
@@ -91,17 +91,17 @@ public class MissileRoom : MonoBehaviour
             }
             if(_doorTimer >= 10){
                 _doorTimer = 0f;
-                _missileLoadSeq = false;
+                _isLoadingMissile = false;
             }
         }
-        if(_missileLoadSeq){
+        if(_isLoadingMissile){
             _doorTimer += Time.deltaTime;
             _innerDoorLeft.position = Vector3.Lerp(_innerDoorLeft.position, _innerDoorLeftClosedPosition, Time.deltaTime);
             _innerDoorRight.position = Vector3.Lerp(_innerDoorRight.position, _innerDoorRightClosedPosition, Time.deltaTime);
             if(_doorTimer >= 10){
                 _isMissileLoaded = true;
                 _doorTimer = 0f;
-                _missileLoadSeq = false;
+                _isLoadingMissile = false;
             }
         }
     }

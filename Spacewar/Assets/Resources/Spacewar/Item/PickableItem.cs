@@ -26,7 +26,7 @@ public class PickableItem : MonoBehaviourPunCallbacks
 
     #region Protected Methods
     
-    protected virtual void Initalize(){
+    protected virtual void Initialize(){
         _rigidbody = gameObject.GetComponent<Rigidbody>();
         _boxCollider = gameObject.GetComponent<BoxCollider>();
     }
@@ -68,7 +68,7 @@ public class PickableItem : MonoBehaviourPunCallbacks
     #endregion Public Methods
 
     protected virtual void Awake(){
-        Initalize();
+        Initialize();
     }
     // Start is called before the first frame update
     protected virtual void Start(){

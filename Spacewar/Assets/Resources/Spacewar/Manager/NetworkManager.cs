@@ -14,7 +14,7 @@ public class NetworkManager : MonoBehaviourPunCallbacks
     private byte _maxPlayers;
     private bool _isLoggedIn;
     private Text _connectionStatus;
-    public string _onClickedRoomName;
+    private string _selectedRoomName;
     //Variables//
 
     /*Properties*/
@@ -26,9 +26,9 @@ public class NetworkManager : MonoBehaviourPunCallbacks
         get => _isLoggedIn;
     }
 
-    public string OnClickedRoomName{
-        set => _onClickedRoomName = value;
-        get => _onClickedRoomName;
+    public string SelectedRoomName{
+        set => _selectedRoomName = value;
+        get => _selectedRoomName;
     }
 
     public void ConnectToLobby(){
@@ -72,14 +72,14 @@ public class NetworkManager : MonoBehaviourPunCallbacks
     public override void OnConnectedToMaster(){
         base.OnConnectedToMaster();
         MainMenuController.Instance().UpdateLoadingPanel("Master Server Connected");
-        MainMenuController.Instance().ActiveMainPanel();
+        MainMenuController.Instance().ActivateMainpanel();
     }
     //Connect to MasterServer Function//
     /* Connect to Lobby Function. Must ConnectedToMaster to be loaded*/
     public override void OnJoinedLobby(){
         base.OnJoinedLobby();
         MainMenuController.Instance().UpdateLoadingPanel("Lobby Joined.");
-        MainMenuController.Instance().ActiveLobbyPanel();
+        MainMenuController.Instance().ActivateLobbypanel();
     }
     //Connect to Lobby Function. Must ConnectedToMaster to be loaded//
 
@@ -92,7 +92,7 @@ public class NetworkManager : MonoBehaviourPunCallbacks
 
     public override void OnLeftLobby(){
         base.OnLeftLobby();
-        MainMenuController.Instance().ActiveMainPanel();
+        MainMenuController.Instance().ActivateMainpanel();
     }
     /* CreateRoom Function. Must ConnectedToMaster to be loaded*/
     public void CreateRoom(){
@@ -110,26 +110,26 @@ public class NetworkManager : MonoBehaviourPunCallbacks
     // CreateRoom Function. Must ConnectedToMaster to be loaded//
     /* JoinRoom Function. Must ConnectedToMaster to be loaded*/
     public void ClearClickedRoom(){
-        _onClickedRoomName = " ";
+        _selectedRoomName = " ";
     }
 
     public void JoinRoom(string serverName){
         if(!serverName.Equals("")){
             PhotonNetwork.JoinRoom(serverName);
-            MainMenuController.Instance().ActiveLoadingPanel();
+            MainMenuController.Instance().ActivateLoadingpanel();
             MainMenuController.Instance().UpdateLoadingPanel("Connecting to room...");
         }
     }
     public void JoinRoom(){
-        if(!OnClickedRoomName.Equals("")){
-            PhotonNetwork.JoinRoom(OnClickedRoomName);
-            MainMenuController.Instance().ActiveLoadingPanel();
+        if(!SelectedRoomName.Equals("")){
+            PhotonNetwork.JoinRoom(SelectedRoomName);
+            MainMenuController.Instance().ActivateLoadingpanel();
             MainMenuController.Instance().UpdateLoadingPanel("Connecting to room...");
         }
     }
 
     public override void OnJoinRoomFailed(short returnCode, string message){
-        MainMenuController.Instance().ActiveLobbyPanel();
+        MainMenuController.Instance().ActivateLobbypanel();
         Debug.LogError($"Failed to join room. Error code: {returnCode}, Message: {message}");
     }
 
@@ -159,14 +159,14 @@ public class NetworkManager : MonoBehaviourPunCallbacks
         }
     }
 
-    public void DebugServerConnect(){
+    public void ConnectToDebugServer(){
         PhotonNetwork.ConnectUsingSettings();
     }
 
-    public bool CheckConnectState(){
+    public bool IsConnected(){
         return PhotonNetwork.IsConnectedAndReady;
     }
-    public bool CheckMasterClient(){
+    public bool IsMasterClient(){
         return PhotonNetwork.IsMasterClient;
     }
 

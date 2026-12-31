@@ -18,7 +18,7 @@ public class RoomListItem : MonoBehaviour
         _roomInfo.text = roomName + '(' + currPlayer + '/' + maxPlayer +')';
     }
     public void OnClick() {
-        NetworkManager.Instance().OnClickedRoomName = _roomName;
+        NetworkManager.Instance().SelectedRoomName = _roomName;
         //NetworkManager.Instance().JoinRoom(_roomName);
         ////InputRoomName 찾아오기
         //GameObject go =GameObject.Find("InputRoomName");

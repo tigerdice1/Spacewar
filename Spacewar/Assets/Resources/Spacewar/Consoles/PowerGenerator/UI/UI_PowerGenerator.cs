@@ -13,9 +13,9 @@ public class UI_PowerGenerator : UI_Base
     [SerializeField]
     private Toggle _powerToggle;
     [SerializeField]
-    private UI_Radial_Load _loadRadial;
+    private UI_Radial_Load _loadGauge;
     [SerializeField]
-    private UI_Radial_Temperture _temptureRadial;
+    private UI_Radial_Temperature _temperatureGauge;
     [SerializeField]
     private UI_FuelBar _fuelBar;
 
@@ -29,16 +29,16 @@ public class UI_PowerGenerator : UI_Base
 
     protected void Start(){
         _powerToggle.onValueChanged.AddListener(OnToggleValueChanged);
-        _loadRadial.PowerGenerator = PowerGenerator;
-        _temptureRadial.PowerGenerator = PowerGenerator;
+        _loadGauge.PowerGenerator = PowerGenerator;
+        _temperatureGauge.PowerGenerator = PowerGenerator;
     }
 
     protected void Awake(){
         Transform[] allTransforms = Resources.FindObjectsOfTypeAll<Transform>();
         _powerToggle = allTransforms.FirstOrDefault(t => t.gameObject.name == "Generator_UI_Button").GetComponent<Toggle>();
-        _loadRadial = allTransforms.FirstOrDefault(t => t.gameObject.name == "Generator_UI_Load").GetComponent<UI_Radial_Load>();
+        _loadGauge = allTransforms.FirstOrDefault(t => t.gameObject.name == "Generator_UI_Load").GetComponent<UI_Radial_Load>();
         
-        _temptureRadial = allTransforms.FirstOrDefault(t => t.gameObject.name == "Generator_UI_Temperture").GetComponent<UI_Radial_Temperture>();
+        _temperatureGauge = allTransforms.FirstOrDefault(t => t.gameObject.name == "Generator_UI_Temperture").GetComponent<UI_Radial_Temperature>();
         
         _fuelBar = allTransforms.FirstOrDefault(t => t.gameObject.name == "Generator_UI_FuelBar").GetComponent<UI_FuelBar>();
         _fuelBar.PowerGenerator = PowerGenerator;

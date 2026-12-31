@@ -46,7 +46,7 @@ public class UI_RadialBase : MonoBehaviour{
         _arrowUI.gameObject.transform.rotation = targetRotation;
     }
 
-    public void RotationBySlerp(Quaternion targetRotation, float updateSpeed){
+    public void RotateUsingSlerp(Quaternion targetRotation, float updateSpeed){
         if (_playingCoroutine != null)
         {
             StopCoroutine(_playingCoroutine);
@@ -69,7 +69,7 @@ public class UI_RadialBase : MonoBehaviour{
             Quaternion targetRotation = Quaternion.Euler(0f, 0f, targetAngle);
 
             // Slerp을 이용하여 부드럽게 회전
-            RotationBySlerp(targetRotation, 1f);
+            RotateUsingSlerp(targetRotation, 1f);
         }
         else{
             // 백분율 값이 minValue와 maxValue 사이로 들어온다고 가정
@@ -92,7 +92,7 @@ public class UI_RadialBase : MonoBehaviour{
             Quaternion targetRotation = Quaternion.Euler(0f, 0f, targetAngle);
 
             // Slerp을 이용하여 부드럽게 회전
-            RotationBySlerp(targetRotation, 1f);
+            RotateUsingSlerp(targetRotation, 1f);
         }
     }
 

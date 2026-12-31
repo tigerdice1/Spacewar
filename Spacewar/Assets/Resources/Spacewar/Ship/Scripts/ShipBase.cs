@@ -104,7 +104,7 @@ public class ShipBase : MonoBehaviour, IControllable
         _rigidbody = GetComponent<Rigidbody>();
     }
 
-    protected virtual void Initalize(){
+    protected virtual void Initialize(){
         _previousRotation = transform.rotation;
     }
     // Start is called before the first frame update

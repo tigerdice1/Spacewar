@@ -11,22 +11,22 @@ public class Door : MonoBehaviour
     private Vector3 _doorClosedPosition;
 
     [Tooltip("문이 자동으로 닫히기까지 걸리는 시간입니다.")]
-    private float _autocloseTime = 2.0f;
+    private float _autoCloseDelaySeconds = 2.0f;
 
     [Tooltip("문이 닫히기까지 열린 상태를 유지하기 위한 타이머.")]
-    private float _timer;
+    private float _autoCloseElapsedSeconds;
 
     [Tooltip("플레이어가 센서에 들어왔는지 확인하는 변수입니다.")]
     private bool _isTriggered;
 
     // 현재 GameObject 에서 문을 담당할 자식오브젝트를 찾아 변수에 저장하고 현재 위치를 닫았을 때 위치로 지정합니다.
-    private void Initalize(){
+    private void Initialize(){
         _door = transform.Find("Corridor_Door");
         _doorClosedPosition = _door.position;
     }
 
     private void Start(){
-        Initalize();
+        Initialize();
     }
 
     // 트리거 존에 플레이어가 들어오면 true
@@ -39,7 +39,7 @@ public class Door : MonoBehaviour
     // 트리거 존에 플레이어가 있는 동안 문이 닫히지 않도록 타이머 초기화
 
     private void OnTriggerStay(Collider other){
-        _timer = _autocloseTime;
+        _autoCloseElapsedSeconds = _autoCloseDelaySeconds;
     }
 
     // 트리거 존에 플레이어가 나가면 false
@@ -55,11 +55,11 @@ public class Door : MonoBehaviour
         _door.position = Vector3.Lerp(_door.position, _doorClosedPosition, Time.deltaTime);
     }
     private void Update(){
-        _timer += Time.deltaTime;
+        _autoCloseElapsedSeconds += Time.deltaTime;
         if(_isTriggered){
             OpenDoor();
         }
-        else if(!_isTriggered && _timer >= _autocloseTime){
+        else if(!_isTriggered && _autoCloseElapsedSeconds >= _autoCloseDelaySeconds){
             CloseDoor();
         }
     }

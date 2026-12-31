@@ -13,22 +13,22 @@ public class AsteroidArea : MonoBehaviour
     private Vector3 _areaRadius;
 
     [Tooltip("소행성을 소행성 지대 범위 안에 랜덤하게 지정하기 위한 Transform 변수입니다.")]
-    private Transform _asteroidInstTransform;
+    private Transform _asteroidSpawnTransform;
     // Start is called before the first frame update
     void Start() {
         /*
-        _asteroidInstTransform = this.transform;
+        _asteroidSpawnTransform = this.transform;
         
         this.transform.position = new Vector3(Random.Range(-1f * GameManager.Instance().MapSizeX, GameManager.Instance().MapSizeX),
         0f,
         Random.Range(-1f * GameManager.Instance().MapSizeZ, GameManager.Instance().MapSizeZ));
         
         for(int i = 0; i < Random.Range(1, 50); i++){
-            _asteroidInstTransform.position = new Vector3(
+            _asteroidSpawnTransform.position = new Vector3(
                 this.transform.localPosition.x + Random.Range(-1f * _areaRadius.x, _areaRadius.x),
                 0f,
                 this.transform.localPosition.z + Random.Range(-1f * _areaRadius.z, _areaRadius.z));
-            Instantiate(_asteroids[Random.Range(0,_asteroids.Count)], _asteroidInstTransform);
+            Instantiate(_asteroids[Random.Range(0,_asteroids.Count)], _asteroidSpawnTransform);
         }
         */
     }

@@ -8,7 +8,7 @@ public class PlayerController : MonoBehaviourPunCallbacks
 { 
     #region Public Variables
     public bool IsMine;
-    public bool Team1;
+    public bool IsTeam1;
     [Tooltip("플레이어가 접촉한 오브젝트")]
     public GameObject TriggerObject;
     public PickableItem TriggerItem;
@@ -23,7 +23,7 @@ public class PlayerController : MonoBehaviourPunCallbacks
     [SerializeField]
     [Tooltip("플레이어가 컨트롤 할 오브젝트")]
     private GameObject _controlObject;
-    private Rigidbody _controlRigidBody;
+    private Rigidbody _controlledRigidbody;
     private int _inventoryIndex = 0;
     private CameraController _cameraController;
     #endregion Private Variables
@@ -37,7 +37,7 @@ public class PlayerController : MonoBehaviourPunCallbacks
     public GameObject ControlObject{
         set{
             _controlObject = value;
-            _controlRigidBody = _controlObject.GetComponent<Rigidbody>();
+            _controlledRigidbody = _controlObject.GetComponent<Rigidbody>();
         }
         get => _controlObject; 
     }
@@ -133,7 +133,7 @@ public class PlayerController : MonoBehaviourPunCallbacks
         if (Input.GetMouseButtonDown(0)){
             var controllable = _controlObject.GetComponent<IControllable>();
             controllable?.HandleLeftMouseClick(this);
-            UIController.GetPlayerUI().gameObject.GetComponent<UI_Player>().GetClickedUIElement();
+            UIController.GetPlayerUI().gameObject.GetComponent<UI_Player>().DetectClickedUIElement();
         }
 
         if (Input.GetMouseButtonUp(0)){
@@ -190,8 +190,8 @@ public class PlayerController : MonoBehaviourPunCallbacks
             var player = _controlObject.GetComponent<PlayerBase>();
             // 현재 플레이어를 조종중 && 현재 활성화된 인벤토리 인덱스가 비어있지 않을 때
             if(player != null && _controlObject.GetComponent<PlayerBase>().Inventory[_inventoryIndex].ID != 0){
-                var usableitem = _controlObject.GetComponent<PlayerBase>().Inventory[_inventoryIndex];
-                var foundItem = ItemManager.Instance().FindItemByID(usableitem.ID);
+                var usableItem = _controlObject.GetComponent<PlayerBase>().Inventory[_inventoryIndex];
+                var foundItem = ItemManager.Instance().FindItemByID(usableItem.ID);
                 if(foundItem!= null){
                     foundItem.GetComponent<PickableItem>().UseItem(_controlObject.transform, TriggerObject.transform);
                 }
@@ -201,10 +201,10 @@ public class PlayerController : MonoBehaviourPunCallbacks
             var player = _controlObject.GetComponent<PlayerBase>();
             // 현재 플레이어를 조종중 && 현재 활성화된 인벤토리 인덱스가 비어있지 않을 때
             if(player != null && _controlObject.GetComponent<PlayerBase>().Inventory[_inventoryIndex].ID != 0){
-                var itemWillDrop = _controlObject.GetComponent<PlayerBase>().Inventory[_inventoryIndex];
-                var foundItem = ItemManager.Instance().FindItemByID(itemWillDrop.ID);
+                var itemToDrop = _controlObject.GetComponent<PlayerBase>().Inventory[_inventoryIndex];
+                var foundItem = ItemManager.Instance().FindItemByID(itemToDrop.ID);
                 player.DropItemAnimation();
-                itemWillDrop.ClearItemData();
+                itemToDrop.ClearItemData();
                 if(foundItem!= null){
                     foundItem.GetComponent<PickableItem>().DropItem(_controlObject.transform);
                 }
@@ -215,7 +215,7 @@ public class PlayerController : MonoBehaviourPunCallbacks
 
     private void Awake(){
         UIController = gameObject.AddComponent<UIManager>();
-        UIController.ShowPlayerUI(true); 
+        UIController.SetUIVisible(true); 
     }
     // Start is called before the first frame update
     private void Start(){

@@ -33,7 +33,7 @@ public class CameraController : MonoBehaviourPunCallbacks
     #region Public Properties
     public Camera GetCamera(){
         if(_camera == null){
-            Initalize();
+            Initialize();
             return _camera;
         }
         return _camera;
@@ -63,7 +63,7 @@ public class CameraController : MonoBehaviourPunCallbacks
     #endregion Public Methods
     
     #region Private Methods
-    private void Initalize(){
+    private void Initialize(){
         PhotonView photonView = GetComponent<PhotonView>();
         _isMine = photonView != null && photonView.IsMine;
 
@@ -104,7 +104,7 @@ public class CameraController : MonoBehaviourPunCallbacks
     #endregion Private Methods
     // Start is called before the first frame update
     void Start(){
-        Initalize();
+        Initialize();
         if(_isMine){
             SetFollowingState(true);
         }
