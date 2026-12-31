@@ -19,13 +19,16 @@ public class PlayerController : MonoBehaviourPunCallbacks
     #region Private Variables
     [SerializeField]
     [Tooltip("기본 컨트롤 오브젝트.")]
-    private GameObject _defaultControlObject;
+    private GameObject _defaultControlObject; // 기본 컨트롤 오브젝트. 플레이어컨트롤러가 다른 오브젝트를 조종하다가 핸들을 놓았을 때 돌아가야 할 오브젝트를 설정합니다.
     [SerializeField]
     [Tooltip("플레이어가 컨트롤 할 오브젝트")]
-    private GameObject _controlObject;
+    private GameObject _controlObject; // 현재 컨트롤 중인 오브젝트. 
+    private PlayerBase _ownedPlayer;
     private Rigidbody _controlledRigidbody;
     private int _inventoryIndex = 0;
     private CameraController _cameraController;
+
+    private bool _isSubscribedToPlayerEvents;
     #endregion Private Variables
     
     #region Public Properties
@@ -59,26 +62,33 @@ public class PlayerController : MonoBehaviourPunCallbacks
         _controlObject.transform.rotation = useSlerp ? Quaternion.Slerp(_controlObject.transform.rotation, lookRotation, maxRotationSpeed * Time.deltaTime) :
         Quaternion.Lerp(_controlObject.transform.rotation, lookRotation, maxRotationSpeed * Time.deltaTime);
     }
+
+
+
+
     #endregion Public Methods
 
     #region Private Methods
     private void Initialize(){
-        IsMine = GetComponent<PhotonView>().IsMine;
+        IsMine = photonView.IsMine ||
+            GameManager.Instance().IsDebugMode;
         
-        if(_controlObject == null){
-            _controlObject = _defaultControlObject;
-            var playerBase = _controlObject.GetComponent<PlayerBase>();
-            if (playerBase != null){
-                playerBase.PlayerController = this;
+        ControlObject = _controlObject != null
+            ? _controlObject : _defaultControlObject;
+
+        _cameraController = GetComponent<CameraController>();
+
+        if(_defaultControlObject != null){
+            var player = _defaultControlObject.GetComponent<PlayerBase>();
+
+            if(player != null){
+                player.PlayerController = this;
+                BindPlayer(player);
             }
         }
-        _cameraController = GetComponent<CameraController>();
         if(GameManager.Instance().IsDebugMode){
             IsMine = true;
         }
-        PlayerBase.OnObjectEnterTrigger += HandleTriggerEnter;
-        PlayerBase.OnObjectStayTrigger += HandleTriggerStay;
-        PlayerBase.OnObjectExitTrigger += HandleTriggerExit;
     }
 
     public void HandleTriggerEnter(Collider other){
@@ -100,10 +110,7 @@ public class PlayerController : MonoBehaviourPunCallbacks
             }
         }
     }
-    public void HandleTriggerStay(Collider other){
-        Debug.Log("HandleTriggerStay");
-        
-    }
+
     public void HandleTriggerExit(Collider other){
         Debug.Log("HandleTriggerExit");
         var item = other.GetComponent<PickableItem>();
@@ -127,6 +134,41 @@ public class PlayerController : MonoBehaviourPunCallbacks
             }
         }
         TriggerObject = null;
+    }
+
+    private void SubscribePlayerEvents(){
+        if(!IsMine ||
+        _ownedPlayer == null ||
+        _isSubscribedToPlayerEvents)
+            return;
+
+        _ownedPlayer.OnObjectEnteredTrigger += HandleTriggerEnter;
+        _ownedPlayer.OnObjectExitedTrigger += HandleTriggerExit;
+
+        _isSubscribedToPlayerEvents = true;    
+        
+    }
+
+    private void UnSubscribePlayerEvents(){
+        if(!_isSubscribedToPlayerEvents)
+            return;
+        
+        if(_ownedPlayer != null){
+            _ownedPlayer.OnObjectEnteredTrigger -= HandleTriggerEnter;
+            _ownedPlayer.OnObjectExitedTrigger -= HandleTriggerExit;
+        }
+
+        _isSubscribedToPlayerEvents = false;
+    }
+
+    private void BindPlayer(PlayerBase player){
+        UnSubscribePlayerEvents();
+
+        _ownedPlayer = player;
+
+        if(isActiveAndEnabled)
+            SubscribePlayerEvents();
+        
     }
 
     private void HandleLeftMouseClick(){
@@ -212,6 +254,16 @@ public class PlayerController : MonoBehaviourPunCallbacks
         }
     }
     #endregion Private Methods
+
+    public override void OnEnable(){
+        base.OnEnable();
+        SubscribePlayerEvents();
+    }
+
+    public override void OnDisable(){
+        UnSubscribePlayerEvents();
+        base.OnDisable();
+    }
 
     private void Awake(){
         UIController = gameObject.AddComponent<UIManager>();

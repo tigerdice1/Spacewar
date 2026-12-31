@@ -25,9 +25,8 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IControllable, IPunObservab
     public Transform HandBone;
     public Transform AttachedItem;
 
-    public event Action<Collider> OnObjectEnterTrigger;
-    public event Action<Collider> OnObjectStayTrigger;
-    public event Action<Collider> OnObjectExitTrigger;
+    public event Action<Collider> OnObjectEnteredTrigger;
+    public event Action<Collider> OnObjectExitedTrigger;
     #endregion Public Variables
     protected Vector3 _networkPosition;
     protected Quaternion _networkRotation;
@@ -42,15 +41,11 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IControllable, IPunObservab
     #region Private Methods
     private void OnTriggerEnter(Collider other){
         Debug.Log("TriggerEnter");
-        OnObjectEnterTrigger?.Invoke(other);
-    }
-    private void OnTriggerStay(Collider other){
-        Debug.Log("TriggerStay");
-        OnObjectStayTrigger?.Invoke(other);
+        OnObjectEnteredTrigger?.Invoke(other);
     }
     private void OnTriggerExit(Collider other){
         Debug.Log("TriggerExit");
-        OnObjectExitTrigger?.Invoke(other);
+        OnObjectExitedTrigger?.Invoke(other);
     }
 
     #endregion Private Methods
