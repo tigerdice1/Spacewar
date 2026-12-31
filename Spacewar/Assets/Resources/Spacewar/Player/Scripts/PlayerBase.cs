@@ -25,9 +25,9 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IControllable, IPunObservab
     public Transform HandBone;
     public Transform AttachedItem;
 
-    public static event Action<Collider> OnObjectEnterTrigger;
-    public static event Action<Collider> OnObjectStayTrigger;
-    public static event Action<Collider> OnObjectExitTrigger;
+    public event Action<Collider> OnObjectEnterTrigger;
+    public event Action<Collider> OnObjectStayTrigger;
+    public event Action<Collider> OnObjectExitTrigger;
     #endregion Public Variables
     protected Vector3 _networkPosition;
     protected Quaternion _networkRotation;

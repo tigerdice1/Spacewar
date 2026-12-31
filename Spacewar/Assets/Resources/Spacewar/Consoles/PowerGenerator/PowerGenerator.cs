@@ -137,7 +137,7 @@ public class PowerGenerator : FixableObjects, IPunObservable{
     private void ConsumeFuelAndUpdateOutput(){
         // 현재로드율 / (효율^2) 만큼 현재 연료량에서 뺍니다.
         // 출력은 최대출력 / 100 * 현재로드율
-        CurrentFuel -= LoadPercent / Mathf.Pow(_efficiencyPercent, 2.0f);
+        CurrentFuel -= (LoadPercent / Mathf.Pow(_efficiencyPercent, 2.0f)) * Time.deltaTime;
         _outputPower = RatedPower / 100.0f * LoadPercent;
     }
 
