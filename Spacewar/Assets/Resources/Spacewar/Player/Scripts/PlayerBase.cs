@@ -6,16 +6,9 @@ using Photon.Realtime;
 using Photon.Pun;
 using System;
 
-public class PlayerBase : MonoBehaviourPunCallbacks, IControllable, IPunObservable
+public class PlayerBase : MonoBehaviourPunCallbacks, IMovable, IAimable, IPrimaryActions, IPunObservable
 {
     #region Public Variables
-
-    public float PlayerSpeed;
-    public float PlayerRotationSpeed;
-    public float PlayerCurrentHP;
-    public float PlayerMaxHP;
-
-    public float RepairSkill = 100f;
 
     
     public bool IsPickingUpItem;
@@ -27,12 +20,18 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IControllable, IPunObservab
 
     public event Action<Collider> OnObjectEnteredTrigger;
     public event Action<Collider> OnObjectExitedTrigger;
+
     #endregion Public Variables
     protected Vector3 _networkPosition;
     protected Quaternion _networkRotation;
 
     #region Private Variables
 
+    private float _skillRepair;
+    private float _maxHP;
+    private float _currentHP;
+    private float _speed;
+    private float _rotationSpeed;
     private Animator _animator;
     private Rigidbody _rigidbody;
 
@@ -52,8 +51,8 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IControllable, IPunObservab
 
     #region Protected Methods
     protected virtual void Initialize(){
-        _animator = GetComponent<Animator>();
-        _rigidbody = GetComponent<Rigidbody>();
+        _animator = this.GetComponent<Animator>();
+        _rigidbody = this.GetComponent<Rigidbody>();
         CustomTypes.ItemData blankItem = new CustomTypes.ItemData(null, 0, null);
         for(int i = 0; i < 10; i++){
             Inventory.Add(blankItem);
@@ -86,6 +85,7 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IControllable, IPunObservab
             _rigidbody.position += _rigidbody.linearVelocity * lag;
         }
     }
+    
     public virtual void DropItemAnimation(){
         _animator.SetTrigger("DropItem");
         if(AttachedItem != null){
@@ -128,30 +128,42 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IControllable, IPunObservab
         Debug.LogWarning("AttachedItem을 찾을 수 없습니다. 아이템이 아직 동기화되지 않았을 수 있습니다.");
     }
     }
-    public float RotationSpeed => PlayerRotationSpeed;
 
-    public void Move(PlayerController controller){
-        float moveHorizontal = Input.GetAxis("Horizontal");
-        float moveVertical = Input.GetAxis("Vertical");
-        float magnitude = Mathf.Sqrt(moveHorizontal * moveHorizontal + moveVertical * moveVertical);
-        if (magnitude > 1) {
-            moveHorizontal /= magnitude;
-            moveVertical /= magnitude;
-        }
-        Vector3 movement = new Vector3(moveHorizontal, 0.0f, moveVertical);
-
-        Vector3 newVelocity = new Vector3(movement.x * PlayerSpeed, _rigidbody.linearVelocity.y, movement.z * PlayerSpeed);
-
-        _rigidbody.linearVelocity = newVelocity;
-        
+    public void Move(Vector2 movementInput){
+        Vector3 direction = new Vector3(
+            movementInput.x,
+            0f,
+            movementInput.y
+        );
     }
 
-    public void Look(PlayerController controller, float maxRotationSpeed, bool useSlerp){
-        controller.LookAtCursor(maxRotationSpeed, useSlerp);
+    public void Look(Vector3 targetPosition){
+
+        Vector3 direction = targetPosition - transform.position;
+
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude < 0.0001f)
+            return;
+
+        Quaternion targetRotation =
+            Quaternion.LookRotation(direction);
+
+        Quaternion nextRotation = Quaternion.RotateTowards(
+            transform.rotation,
+            targetRotation,
+            _rotationSpeed * Time.fixedDeltaTime
+        );
+
+        transform.rotation = nextRotation;
     }
 
-    public void HandleLeftMouseClick(PlayerController controller){
-        // 필요 시 구현
+    public void BeginPrimaryAction(){
+
+    }
+
+    public void EndPrimaryAction(){
+
     }
 
     public void UpdateAnimation(PlayerController controller){

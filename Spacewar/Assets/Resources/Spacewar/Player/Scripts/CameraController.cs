@@ -13,7 +13,6 @@ public class CameraController : MonoBehaviourPunCallbacks
     [Tooltip("카메라")]
     private Camera _camera;
 
-    private PlayerController _playerController;
     /* Optional Variables */
     [SerializeField]
     [Tooltip("따라갈 물체")]
@@ -31,13 +30,9 @@ public class CameraController : MonoBehaviourPunCallbacks
     #endregion Private Variables
 
     #region Public Properties
-    public Camera GetCamera(){
-        if(_camera == null){
-            Initialize();
-            return _camera;
-        }
-        return _camera;
-    }
+
+    public Camera Camera => _camera;
+
     #endregion Public Properties
 
     #region Public Methods
@@ -67,12 +62,8 @@ public class CameraController : MonoBehaviourPunCallbacks
         PhotonView photonView = GetComponent<PhotonView>();
         _isMine = photonView != null && photonView.IsMine;
 
-        _playerController = this.GetComponent<PlayerController>();
-        _followObject = _playerController.DefaultControlObject;
-
         if(!_camera){
             GameObject cameraObject = new GameObject("PlayerCamera");
-            Camera cameraComponent = cameraObject.AddComponent<Camera>();
             cameraObject.transform.position = _followObject.transform.position;
             cameraObject.transform.rotation = Quaternion.Euler(90.0f, 0.0f, 0.0f);
             _camera = cameraObject.GetComponent<Camera>();
@@ -91,18 +82,14 @@ public class CameraController : MonoBehaviourPunCallbacks
 
     private void UpdateFollowingTarget(){
         if(_isFollowingTarget){
-            Vector3 fixedPosition = new Vector3(
-            _followObject.transform.position.x + _offset.x,
-            _followObject.transform.position.y + _offset.y,
-            _followObject.transform.position.z + _offset.z
-            );
-            //_cameraObject.transform.position = fixedPosition;
+            Vector3 fixedPosition = 
+            _followObject.transform.position + _offset;
             _camera.transform.position = Vector3.Lerp(_camera.transform.position, fixedPosition, Time.deltaTime * 8);
         }
     }
     
     #endregion Private Methods
-    // Start is called before the first frame update
+
     void Start(){
         Initialize();
         if(_isMine){
@@ -110,21 +97,9 @@ public class CameraController : MonoBehaviourPunCallbacks
         }
     }
 
-    // Update is called once per frame
-    void Update()
-    {
+    void LateUpdate(){
         if(_isMine){
-        UpdateFollowingTarget();
-            if(_playerController.ControlObject.CompareTag("Player")){
-                _offset = new Vector3(0f, 15f, 0f);
-            }
-            else if(_playerController.ControlObject.CompareTag("MainShip")){
-                _offset = new Vector3(0f, 350f, 0f);
-            }
-            else if(_playerController.ControlObject.CompareTag("Turret")){
-                _offset = new Vector3(0f, 350f, 0f);
-                
-            }
+            MoveCameraToTarget();
         }
     }
 }

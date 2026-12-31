@@ -4,7 +4,7 @@ using UnityEngine;
 using Photon.Pun;
 using Photon.Realtime;
 
-public class Turret : MonoBehaviour, IControllable
+public class Turret : MonoBehaviour, IAimable, IPrimaryActions
 {
     public float TurretRotationSpeed;
     [SerializeField]
@@ -49,8 +49,16 @@ public class Turret : MonoBehaviour, IControllable
         // Turret Wont move.
     }
 
-    public void Look(PlayerController controller, float rotationInterpolationRate, bool useSlerp){
-        controller.LookAtCursor(rotationInterpolationRate, false);
+    public void Look(Vector3 targetPosition){
+        
+    }
+
+    public void BeginPrimaryAction(){
+
+    }
+
+    public void EndPrimaryAction(){
+
     }
 
     public void HandleLeftMouseClick(PlayerController controller){

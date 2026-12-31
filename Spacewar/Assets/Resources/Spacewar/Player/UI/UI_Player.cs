@@ -50,7 +50,7 @@ public class UI_Player : UI_Base
     }
     // Start is called before the first frame update
     void Start(){
-        _ownPlayer = OwnController.DefaultControlObject.GetComponent<PlayerBase>();
+        _ownPlayer = OwnController.DefaultPlayer.GetComponent<PlayerBase>();
     }
 
     void Awake(){

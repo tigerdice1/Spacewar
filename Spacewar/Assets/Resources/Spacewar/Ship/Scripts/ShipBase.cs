@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class ShipBase : MonoBehaviour, IControllable
+public class ShipBase : MonoBehaviour, IMovable, IAimable, IPrimaryActions
 {
     [Range(0, 100)]
     public float Throttle;
@@ -65,28 +65,16 @@ public class ShipBase : MonoBehaviour, IControllable
         _previousRotation = transform.rotation;
     }
 
-    public void Move(PlayerController controller){
-        Vector3 force = Vector3.zero;
-        /*
-        if (Input.GetKey(KeyCode.W)) force += Vector3.forward;
-        if (Input.GetKey(KeyCode.A)) force += Vector3.left;
-        if (Input.GetKey(KeyCode.S)) force += Vector3.back;
-        if (Input.GetKey(KeyCode.D)) force += Vector3.right;
-        */
-        if (Input.GetKey(KeyCode.W)) Throttle++;
-        if (Input.GetKey(KeyCode.A)) force += Vector3.left;
-        if (Input.GetKey(KeyCode.S)) Throttle--;
-        if (Input.GetKey(KeyCode.D)) force += Vector3.right;
-        Throttle = Mathf.Clamp(Throttle, 0f, 100f);
-
-        _rigidbody.AddRelativeForce(Vector3.forward * Throttle/100 * Acceleration);
-        _rigidbody.AddRelativeForce(force.normalized * Acceleration);
-
-        _rigidbody.linearVelocity = Vector3.ClampMagnitude(_rigidbody.linearVelocity, MaxVelocity);
+    public void Move(Vector2 movementInput){
+        Vector3 direction = new Vector3(
+        movementInput.x,
+        0f,
+        movementInput.y
+        );
     }
 
-    public void Look(PlayerController controller, float maxRotationSpeed, bool useSlerp){
-        controller.LookAtCursor(maxRotationSpeed, useSlerp);
+    public void Look(Vector3 targetPosition){
+        
     }
 
     public void HandleLeftMouseClick(PlayerController controller){
@@ -94,6 +82,14 @@ public class ShipBase : MonoBehaviour, IControllable
         foreach (var room in missileRooms){
             room.LaunchMissile();
         }
+    }
+
+    public void BeginPrimaryAction(){
+
+    }
+
+    public void EndPrimaryAction(){
+
     }
 
     public void UpdateAnimation(PlayerController controller){

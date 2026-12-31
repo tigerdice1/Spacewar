@@ -12,10 +12,8 @@ public class Driver : PickableItem
         var player = ownPlayer.gameObject.GetComponent<PlayerBase>();
         if(player != null){
             if(controlPanel!= null){
-                controlPanel.StartRepair(player.RepairSkill);
             }
             else if(junction!= null){
-                junction.StartRepair(player.RepairSkill);
             }
         }
     }

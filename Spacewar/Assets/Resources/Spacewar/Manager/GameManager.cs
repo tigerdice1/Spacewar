@@ -80,7 +80,7 @@ public class GameManager : MonoBehaviourPunCallbacks
             GameObject playerUIPrefab = Resources.Load<GameObject>(PrefabPath.PlayerUIPrefabPath);
             GameObject playerUI = Instantiate(playerUIPrefab, Vector3.zero, Quaternion.identity);
             
-            playerController.GetComponent<PlayerController>().DefaultControlObject = playerModel;
+            playerController.GetComponent<PlayerController>().DefaultPlayer = playerModel;
             playerUI.GetComponent<UI_Player>().OwnController = playerController.GetComponent<PlayerController>();
             
             playerController.GetComponent<UIManager>().SetPlayerUI(playerUI.GetComponent<UI_Base>());
@@ -97,7 +97,7 @@ public class GameManager : MonoBehaviourPunCallbacks
             playerModel.transform.SetParent(null);
             
             GameObject playerController = Instantiate(_playerControllerPrefab, Vector3.zero, Quaternion.identity);
-            playerController.GetComponent<PlayerController>().DefaultControlObject = playerModel;
+            playerController.GetComponent<PlayerController>().DefaultPlayer = playerModel;
             GameObject playerUI = Instantiate(_playerUIPrefab, Vector3.zero, Quaternion.identity);
             playerUI.GetComponent<UI_Player>().OwnController = playerController.GetComponent<PlayerController>();
             playerController.GetComponent<UIManager>().SetPlayerUI(playerUI.GetComponent<UI_Base>());

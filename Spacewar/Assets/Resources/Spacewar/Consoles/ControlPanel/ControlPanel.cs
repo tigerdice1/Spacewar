@@ -29,7 +29,7 @@ public class ControlPanel : FixableObjects
             if(_isInteractive){
                 // 콘솔이 사용가능할 때 액션
                 if(playerController.ControlObject ==_objectToControl){
-                    playerController.ControlObject = playerController.DefaultControlObject;
+                    playerController.ControlObject = playerController.DefaultPlayer;
                 }
                 else{
                     playerController.ControlObject = _objectToControl;
@@ -38,7 +38,7 @@ public class ControlPanel : FixableObjects
             }
             else{
                 // 콘솔이 사용불가할 때 액션
-                playerController.ControlObject = playerController.DefaultControlObject;
+                playerController.ControlObject = playerController.DefaultPlayer;
                 if(_soloUseOnly) _isInteractive = true;
             }
         }
@@ -49,7 +49,7 @@ public class ControlPanel : FixableObjects
             if(_isInteractive){ // 현재 콘솔이 사용가능한 상태일 때
                 if(_triggeredControllers.Contains(activatedPlayerController)){
                     _electricity.SetActiveState(CustomTypes.ElectricState.ACTIVE);
-                    _handlingPlayers.Add(activatedPlayerController.DefaultControlObject.GetComponent<PlayerBase>());
+                    _handlingPlayers.Add(activatedPlayerController.DefaultPlayer.GetComponent<PlayerBase>());
                     activatedPlayerController.ControlObject = _objectToControl;
                     activatedPlayerController.gameObject.GetComponent<CameraController>().SetFollowTarget(_objectToControl);
                 }
@@ -60,8 +60,8 @@ public class ControlPanel : FixableObjects
             else if(!_isInteractive){ // 현재 콘솔이 사용 불가능한 상태일 때
                 if(_triggeredControllers.Contains(activatedPlayerController)){
                     _electricity.SetActiveState(CustomTypes.ElectricState.IDLE);
-                    activatedPlayerController.ControlObject = activatedPlayerController.DefaultControlObject;
-                    activatedPlayerController.gameObject.GetComponent<CameraController>().SetFollowTarget(activatedPlayerController.DefaultControlObject);
+                    activatedPlayerController.ControlObject = activatedPlayerController.DefaultPlayer;
+                    activatedPlayerController.gameObject.GetComponent<CameraController>().SetFollowTarget(activatedPlayerController.DefaultPlayer);
                     _handlingPlayers.Remove(activatedPlayerController.ControlObject.GetComponent<PlayerBase>());
                 }
                 if(_soloUseOnly){

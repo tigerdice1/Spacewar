@@ -92,6 +92,6 @@ public class Human : PlayerBase{
         Initialize();
     }
     protected void Initialize(){
-        this.PlayerCurrentHP = PlayerMaxHP;
+        
     }
 }
