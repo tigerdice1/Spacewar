@@ -18,12 +18,9 @@ public class PlayerController : MonoBehaviourPunCallbacks
 
     #region Private Variables
     [SerializeField]
-    [Tooltip("기본 컨트롤 오브젝트.")]
-    private GameObject _defaultControlObject; // 기본 컨트롤 오브젝트. 플레이어컨트롤러가 다른 오브젝트를 조종하다가 핸들을 놓았을 때 돌아가야 할 오브젝트를 설정합니다.
-    [SerializeField]
     [Tooltip("플레이어가 컨트롤 할 오브젝트")]
     private GameObject _controlObject; // 현재 컨트롤 중인 오브젝트. 
-    private PlayerBase _ownedPlayer;
+    private PlayerBase _defaultPlayer; // 자신이 담당하고 있는 캐릭터의 컴포넌트 
     private Rigidbody _controlledRigidbody;
     private int _inventoryIndex = 0;
     private CameraController _cameraController;
@@ -31,12 +28,20 @@ public class PlayerController : MonoBehaviourPunCallbacks
     private bool _isSubscribedToPlayerEvents;
     #endregion Private Variables
     
-    #region Public Properties
-    public GameObject DefaultControlObject{
-        set => _defaultControlObject = value; 
-        get => _defaultControlObject; 
-    }
+    #region Properties
+    public PlayerBase DefaultPlayer => _defaultPlayer;
 
+    public GameObject DefaultControlObject{
+        get => _defaultPlayer != null
+        ? _defaultPlayer.gameObject
+        : null;
+
+        set{
+            _defaultPlayer = value != null
+            ? value.GetComponent<PlayerBase>()
+            : null;
+        }
+    }
     public GameObject ControlObject{
         set{
             _controlObject = value;
@@ -44,7 +49,7 @@ public class PlayerController : MonoBehaviourPunCallbacks
         }
         get => _controlObject; 
     }
-    #endregion Public Properties
+    #endregion Properties
 
     #region Public Methods
     public RaycastHit GetCursorRaycastResult(){
@@ -74,12 +79,12 @@ public class PlayerController : MonoBehaviourPunCallbacks
             GameManager.Instance().IsDebugMode;
         
         ControlObject = _controlObject != null
-            ? _controlObject : _defaultControlObject;
+            ? _controlObject : DefaultControlObject;
 
         _cameraController = GetComponent<CameraController>();
 
-        if(_defaultControlObject != null){
-            var player = _defaultControlObject.GetComponent<PlayerBase>();
+        if(DefaultControlObject != null){
+            var player = DefaultControlObject.GetComponent<PlayerBase>();
 
             if(player != null){
                 player.PlayerController = this;
@@ -125,7 +130,7 @@ public class PlayerController : MonoBehaviourPunCallbacks
         if(controlPanel != null){
             // 플레이어캐릭터 말고 다른 오브젝트를 조종중이었다면 오브젝트를 기본 컨트롤 오브젝트로 변경
             if(!_controlObject.CompareTag("Player")){
-                _controlObject = _defaultControlObject;
+                _controlObject = DefaultControlObject;
             }
             // 다른 오브젝트 UI가 존재하고 UI 가 표시되는 중이라면 UI를 숨김
             if(controlPanel.ConsoleUI != null && UIController.IsOtherUIVisible){
@@ -138,12 +143,12 @@ public class PlayerController : MonoBehaviourPunCallbacks
 
     private void SubscribePlayerEvents(){
         if(!IsMine ||
-        _ownedPlayer == null ||
+        _defaultPlayer == null ||
         _isSubscribedToPlayerEvents)
             return;
 
-        _ownedPlayer.OnObjectEnteredTrigger += HandleTriggerEnter;
-        _ownedPlayer.OnObjectExitedTrigger += HandleTriggerExit;
+        _defaultPlayer.OnObjectEnteredTrigger += HandleTriggerEnter;
+        _defaultPlayer.OnObjectExitedTrigger += HandleTriggerExit;
 
         _isSubscribedToPlayerEvents = true;    
         
@@ -153,9 +158,9 @@ public class PlayerController : MonoBehaviourPunCallbacks
         if(!_isSubscribedToPlayerEvents)
             return;
         
-        if(_ownedPlayer != null){
-            _ownedPlayer.OnObjectEnteredTrigger -= HandleTriggerEnter;
-            _ownedPlayer.OnObjectExitedTrigger -= HandleTriggerExit;
+        if(_defaultPlayer != null){
+            _defaultPlayer.OnObjectEnteredTrigger -= HandleTriggerEnter;
+            _defaultPlayer.OnObjectExitedTrigger -= HandleTriggerExit;
         }
 
         _isSubscribedToPlayerEvents = false;
@@ -164,7 +169,7 @@ public class PlayerController : MonoBehaviourPunCallbacks
     private void BindPlayer(PlayerBase player){
         UnSubscribePlayerEvents();
 
-        _ownedPlayer = player;
+        _defaultPlayer = player;
 
         if(isActiveAndEnabled)
             SubscribePlayerEvents();
