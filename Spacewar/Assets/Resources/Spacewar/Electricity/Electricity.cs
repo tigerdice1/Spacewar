@@ -1,18 +1,19 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Photon.Pun;
-using Photon.Realtime;
+using UnityEngine.Serialization;
 
-public class Electricity : MonoBehaviourPunCallbacks
+// 개별 장치의 전력 상태와 소비량을 관리한다. Junction이 상태를 바꾸고 콘솔·조명이 결과를 읽는다.
+public class Electricity : MonoBehaviour
 {
     #region Public Variables
+    // 전력 우선순위용 값. 현재 분전함 코드에는 우선순위에 따른 분배 처리가 없다.
     public int Priority;
     #endregion Public Variables
 
     #region Private Variables
 
-    /* Power consumption refers to the total power consumption of an object using electricity */
+    /* 전력을 사용하는 이 장치의 현재 소비량과 상태별 목표 소비량을 저장한다. */
     // 현재 전력 소모량을 저장하는 변수입니다.
     [SerializeField]
     [Tooltip("현재 전력 소모량을 저장하는 변수입니다.")]
@@ -21,11 +22,13 @@ public class Electricity : MonoBehaviourPunCallbacks
     // 전원은 켜져있지만 사용하지 않는 상태일때의 전력 소모 최대치를 지정하는 변수입니다.
     [SerializeField]
     [Tooltip("전원은 켜져있지만 사용하지 않는 상태일때의 전력 소모 최대치를 지정하는 변수입니다.")]
+    [FormerlySerializedAs("_powerIdle")]
     private float _idlePowerConsumption;
 
     // 전원이 켜져있고 사용중일 때 전력 소모 최대치를 지정하는 변수입니다.
     [SerializeField]
     [Tooltip("전원이 켜져있고 사용중일 때 전력 소모 최대치를 지정하는 변수입니다.")]
+    [FormerlySerializedAs("_powerActive")]
     private float _activePowerConsumption;
 
     // 전원이 켜져있고 사용중일 때 전력 소모 최대치를 지정하는 변수입니다.
@@ -64,6 +67,7 @@ public class Electricity : MonoBehaviourPunCallbacks
     #endregion  Properties
 
     #region Coroutines
+    // 소비량을 목표값 쪽으로 보간하다 허용 오차 안에 들어오면 목표값으로 맞춘다.
     IEnumerator UpdatePowerConsumptionCoroutine(float targetValue){
         while (!CustomTypes.MathExt.Approximately(_powerConsumption, targetValue)){
             _powerConsumption = Mathf.Lerp(_powerConsumption, targetValue, Time.deltaTime);
@@ -75,6 +79,7 @@ public class Electricity : MonoBehaviourPunCallbacks
 
     #region Public Methods
     // 전원 상태를 지정하는 함수입니다. 외부에서 호출되는 함수입니다.
+    // 상태가 바뀔 때만 소비량 전환을 시작한다. ACTIVE API는 현재 콘솔 점유 코드에서 호출하지 않는다.
     public void SetActiveState(CustomTypes.ElectricState newState){
         if (State == newState) return;
         State = newState;
@@ -95,6 +100,7 @@ public class Electricity : MonoBehaviourPunCallbacks
         }
     }
 
+    // 현재 소비량이 대기 소비량의 90% 이상인지로 IsPowered를 계산한다.
     public void CheckPowerState(){
         if(_powerConsumption >= _idlePowerConsumption * 0.9f){
             _isPowered = true;
@@ -125,16 +131,17 @@ public class Electricity : MonoBehaviourPunCallbacks
         }
     }
 
+    // 초기 전원 상태를 OFF로 요청한다. 이미 OFF이면 SetActiveState는 변경 없이 반환한다.
     private void Initialize(){
         SetActiveState(CustomTypes.ElectricState.OFF);
     }
     #endregion Private Methods
-    // Start is called before the first frame update
+    // 장치의 시작 전원 상태를 초기화한다.
     void Start(){
         Initialize();
     }
 
-    // Update is called once per frame
+    // 상태 변경 요청을 확인하고 보간 중인 소비량을 기준으로 전력 공급 여부를 갱신한다.
     void Update(){
         SetActiveState(_state);
         CheckPowerState();

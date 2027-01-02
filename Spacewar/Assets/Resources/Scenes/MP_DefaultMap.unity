@@ -3740,8 +3740,6 @@ GameObject:
   - component: {fileID: 2026724709}
   - component: {fileID: 2026724708}
   - component: {fileID: 2026724712}
-  - component: {fileID: 2026724715}
-  - component: {fileID: 2026724714}
   - component: {fileID: 2026724707}
   - component: {fileID: 2026724713}
   m_Layer: 0
@@ -3932,45 +3930,6 @@ MonoBehaviour:
     m_NumColorKeys: 3
     m_NumAlphaKeys: 2
   _fill: {fileID: 1145897597}
---- !u!114 &2026724714
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2026724706}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64179f3720bbfe947b7724caa67b7c1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_SynchronizeVelocity: 1
-  m_SynchronizeAngularVelocity: 1
-  m_TeleportEnabled: 0
-  m_TeleportIfDistanceGreaterThan: 3
---- !u!114 &2026724715
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2026724706}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa584fbee541324448dd18d8409c7a41, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ObservedComponentsFoldoutOpen: 1
-  Group: 0
-  prefixField: -1
-  Synchronization: 3
-  OwnershipTransfer: 0
-  observableSearch: 2
-  ObservedComponents:
-  - {fileID: 2026724714}
-  sceneViewId: 1
-  InstantiationId: 0
-  isRuntimeInstantiated: 0
 --- !u!1 &2050652590 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -6705541365060353781, guid: 4376d69a7c22db9438e74d0c6e4a64e3, type: 3}
@@ -4510,10 +4469,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1565344654}
     m_Modifications:
-    - target: {fileID: 342221695585107222, guid: 55bff9f5f30c76b4784b289fa491b2e3, type: 3}
-      propertyPath: sceneViewId
-      value: 3
-      objectReference: {fileID: 0}
     - target: {fileID: 1859579667531260233, guid: 55bff9f5f30c76b4784b289fa491b2e3, type: 3}
       propertyPath: m_LocalPosition.x
       value: -62.227867
@@ -4751,10 +4706,6 @@ PrefabInstance:
     - target: {fileID: 2286945840663872881, guid: a8d56de6eef328745bfa6cd8b07ddae0, type: 3}
       propertyPath: m_IsKinematic
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5168192117858895503, guid: a8d56de6eef328745bfa6cd8b07ddae0, type: 3}
-      propertyPath: sceneViewId
-      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 6662999809792700242, guid: a8d56de6eef328745bfa6cd8b07ddae0, type: 3}
       propertyPath: _speed

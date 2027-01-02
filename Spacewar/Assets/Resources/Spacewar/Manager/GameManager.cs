@@ -1,23 +1,27 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Photon.Realtime;
-using Photon.Pun;
-using CustomTypes;
+using UnityEngine.Serialization;
 
-public class GameManager : MonoBehaviourPunCallbacks
+// 게임 씬에서 로컬 승무원·컨트롤러·HUD를 생성하고 서로 연결하는 시작 지점이다.
+public class GameManager : MonoBehaviour
 {
     #region Public Variables
+    // 씬에 저장된 기존 필드명을 읽어 모델, 조종기, HUD 프리팹 연결을 유지한다.
+    [FormerlySerializedAs("_playerModels")]
     public GameObject[] _playerModelPrefabs;
+    [FormerlySerializedAs("_playerController")]
     public GameObject _playerControllerPrefab;
+    [FormerlySerializedAs("_playerUI")]
     public GameObject _playerUIPrefab;
     
     #endregion Public Variables
     
     #region Private Variables
+    // 씬의 대표 매니저 참조이다. 대표 인스턴스만 로컬 스폰을 시작한다.
     private static GameManager _instance;
     [SerializeField]
     private bool _isDebugMode = false;
+    // 맵·소행성 생성용 설정 필드이다. 현재 로컬 플레이 시작 경로에서는 맵 생성에 사용하지 않는다.
     [SerializeField]
     private CustomTypes.Coordinate2D _mapSize;
     [SerializeField]
@@ -31,105 +35,56 @@ public class GameManager : MonoBehaviourPunCallbacks
     [SerializeField]
     private List<AsteroidArea> _asteroidAreas;
 
-    private List<Player> _team1Players = new List<Player>();
-    private List<Player> _team2Players = new List<Player>();
-
     #endregion Private Variables
     
     #region Public Properties
+    // 현재 씬의 대표 GameManager를 반환한다.
     public static GameManager Instance(){
         return _instance;
     }
 
+    // 인스펙터에 저장된 디버그 모드 여부를 외부에 제공한다.
     public bool IsDebugMode{
         get => _isDebugMode;
     }
 
     #endregion Public Properties
 
-    private void GroupPlayersByTeam(){
-        Player[] players = PhotonNetwork.PlayerList;
-        foreach(Player player in players){
-            if(player.CustomProperties.ContainsKey("Team")){
-                if((int)player.CustomProperties["Team"] == 0){
-                    _team1Players.Add(player);
-                }
-                else if((int)player.CustomProperties["Team"] == 1){
-                        _team2Players.Add(player);
-                }
-            }
+    // 첫 모델 프리팹과 컨트롤러를 원점에 만들고 HUD 연결 단계로 넘긴다.
+    private void SpawnLocalPlayer() {
+        if (_playerModelPrefabs == null || _playerModelPrefabs.Length == 0 ||
+            !_playerModelPrefabs[0] || !_playerControllerPrefab) {
+            Debug.LogError("Missing local crew prefabs.", this);
+            return;
         }
+        GameObject model = Instantiate(_playerModelPrefabs[0], Vector3.zero, Quaternion.identity);
+        GameObject controller = Instantiate(_playerControllerPrefab, Vector3.zero, Quaternion.identity);
+        BindLocalCrew(model, controller, _playerUIPrefab);
     }
 
-    private void SpawnNetworkPlayer(){
-            int modelIndex = Random.Range(0, _playerModelPrefabs.Length);
-            string selectedModelName = _playerModelPrefabs[modelIndex].name;
+    // 컨트롤러에 승무원을 지정한 뒤 HUD가 같은 컨트롤러를 참조하게 한다.
+    // UIManager 연결은 선택적이며 현재 PlayerController 프리팹에는 해당 컴포넌트가 없다.
+    private void BindLocalCrew(GameObject model, GameObject controller, GameObject uiPrefab) {
+        if (!model || !controller || !controller.TryGetComponent(out PlayerController player)) {
+            Debug.LogError("Missing player model or controller.", this);
+            return;
+        }
+        player.OwnedPlayer = model;
+        if (!uiPrefab) return;
 
-            // Photon Custom Properties에 선택된 모델 저장
-            /*
-            ExitGames.Client.Photon.Hashtable playerProps = new ExitGames.Client.Photon.Hashtable();
-            playerProps.Add("playerModel", selectedModelName);
-            PhotonNetwork.LocalPlayer.SetCustomProperties(playerProps);
-            */
-
-            // 모델 인스턴스화
-            GameObject playerModel = PhotonNetwork.Instantiate(PrefabPath.PlayerModelPrefabPath, Vector3.zero, Quaternion.identity);
-            playerModel.transform.SetParent(null);
-            // 추가로, 캐릭터 컨트롤러 등을 부착하는 코드를 여기에 작성
-            GameObject playerController = PhotonNetwork.Instantiate(PrefabPath.PlayerControllerPrefabPath, Vector3.zero, Quaternion.identity);
-            GameObject playerUIPrefab = Resources.Load<GameObject>(PrefabPath.PlayerUIPrefabPath);
-            GameObject playerUI = Instantiate(playerUIPrefab, Vector3.zero, Quaternion.identity);
-            
-            playerController.GetComponent<PlayerController>().DefaultControlObject = playerModel;
-            playerUI.GetComponent<UI_Player>().OwnController = playerController.GetComponent<PlayerController>();
-            
-            playerController.GetComponent<UIManager>().SetPlayerUI(playerUI.GetComponent<UI_Base>());
-            
-            //GameObject playerUI = Instantiate(_playerUIPrefab, Vector3.zero, Quaternion.identity);
-           //playerUI.GetComponent<UI_Player>().OwnController = playerController.GetComponent<PlayerController>();
-            //playerController.GetComponent<PlayerController>().PlayerUI = playerUI; 
+        GameObject hud = Instantiate(uiPrefab, Vector3.zero, Quaternion.identity);
+        if (!hud.TryGetComponent(out UI_Player playerUI)) return;
+        playerUI.OwnerController = player;
+        if (controller.TryGetComponent(out UIManager uiManager)) uiManager.SetPlayerUI(playerUI);
     }
 
-        private void SpawnDebugPlayer(){
-            // 모델 인스턴스화
-            GameObject playerModel = Instantiate(_playerModelPrefabs[0], Vector3.zero, Quaternion.identity);
-            // 추가로, 캐릭터 컨트롤러 등을 부착하는 코드를 여기에 작성
-            playerModel.transform.SetParent(null);
-            
-            GameObject playerController = Instantiate(_playerControllerPrefab, Vector3.zero, Quaternion.identity);
-            playerController.GetComponent<PlayerController>().DefaultControlObject = playerModel;
-            GameObject playerUI = Instantiate(_playerUIPrefab, Vector3.zero, Quaternion.identity);
-            playerUI.GetComponent<UI_Player>().OwnController = playerController.GetComponent<PlayerController>();
-            playerController.GetComponent<UIManager>().SetPlayerUI(playerUI.GetComponent<UI_Base>());
-            
+    // 대표 인스턴스가 없을 때만 자신을 등록한다.
+    private void Awake() {
+        if (!_instance) _instance = this;
     }
 
-    void Awake(){
-        if(_instance == null){
-            _instance = this;
-        }
-    }
-
-    // Start is called before the first frame update
-    void Start(){
-        if(IsDebugMode){
-            //SpawnDebugPlayer();
-        }
-        else if(PhotonNetwork.IsConnected){
-            GroupPlayersByTeam();
-            SpawnNetworkPlayer(); 
-        }
-        
-            /*
-            int asteroidAreaCount = UnityEngine.Random.Range(_minAsteroidAreaCount, _maxAsteroidAreaCount);
-            for(int i = 0; i < asteroidAreaCount; i++){
-            _asteroidAreas.Add(Instantiate(_asteroidArea));
-            */
-    } 
-
-    // Update is called once per frame
-    void Update()
-    {
-        
+    // 대표 매니저이고 활성 플레이어 컨트롤러가 없을 때만 생성하여 중복 스폰을 피한다.
+    private void Start() {
+        if (_instance == this && !FindAnyObjectByType<PlayerController>()) SpawnLocalPlayer();
     }
 }

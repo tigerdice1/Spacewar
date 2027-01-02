@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 
+// 기본 인간 승무원 프리팹에 붙는 PlayerBase 파생 컴포넌트이다.
 public class Human : PlayerBase{
+    // 아래 블록은 이전 체력·아이템 실험 코드이며 현재 실행되지 않는다.
     /*
     [SerializeField]
     
@@ -84,14 +86,17 @@ public class Human : PlayerBase{
     //    _inventory.Container._items.Clear();
     // }
     */
+    // 기반 클래스의 초기화를 호출해 Rigidbody, Animator, 인벤토리를 준비한다.
     protected void Awake(){
         base.Awake();
     }
     
+    // 인간 전용 초기화 지점을 호출한다. 현재 별도 동작은 없다.
     protected void Start(){
         Initialize();
     }
+    // PlayerBase.Initialize를 override하지 않는 별도 메서드이다. 현재 구현은 비어 있다.
     protected void Initialize(){
-        this.PlayerCurrentHP = PlayerMaxHP;
+        
     }
 }

@@ -9,9 +9,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1859579667531260233}
-  - component: {fileID: 342221695585107222}
   - component: {fileID: 7457714505916796000}
   - component: {fileID: 8376452080588141102}
+  - component: {fileID: -1601472876568424770}
   m_Layer: 0
   m_Name: PlayerController
   m_TagString: Untagged
@@ -34,28 +34,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 15, z: 0}
---- !u!114 &342221695585107222
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7578604238521271527}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa584fbee541324448dd18d8409c7a41, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ObservedComponentsFoldoutOpen: 1
-  Group: 0
-  prefixField: -1
-  Synchronization: 3
-  OwnershipTransfer: 0
-  observableSearch: 2
-  ObservedComponents: []
-  sceneViewId: 0
-  InstantiationId: 0
-  isRuntimeInstantiated: 0
 --- !u!114 &7457714505916796000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -68,12 +46,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0dced2f2deed1a748bffc7f10860d204, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  IsMine: 0
-  Team1: 0
+  IsTeam1: 0
   TriggerObject: {fileID: 0}
   TriggerItem: {fileID: 0}
-  UIController: {fileID: 0}
-  _defaultControlObject: {fileID: 2730015404637598603, guid: 974cf6e868b72c44886c969a745ca324, type: 3}
   _controlObject: {fileID: 0}
 --- !u!114 &8376452080588141102
 MonoBehaviour:
@@ -90,3 +65,15 @@ MonoBehaviour:
   _camera: {fileID: 0}
   _followObject: {fileID: 0}
   _offset: {x: 0, y: 15, z: 0}
+--- !u!114 &-1601472876568424770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7578604238521271527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6b474cc7be57449e836af20e705038d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInputHandler

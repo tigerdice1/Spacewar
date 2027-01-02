@@ -5434,10 +5434,6 @@ PrefabInstance:
       propertyPath: m_IsKinematic
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5168192117858895503, guid: a8d56de6eef328745bfa6cd8b07ddae0, type: 3}
-      propertyPath: sceneViewId
-      value: 2
-      objectReference: {fileID: 0}
     - target: {fileID: 6662999809792700242, guid: a8d56de6eef328745bfa6cd8b07ddae0, type: 3}
       propertyPath: _speed
       value: 3570000

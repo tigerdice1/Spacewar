@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+// 소행성 생성 영역용 컴포넌트. 현재 생성 코드는 주석 처리되어 자동으로 소행성을 만들지 않는다.
 public class AsteroidArea : MonoBehaviour
 {
     [SerializeField]
@@ -14,7 +15,7 @@ public class AsteroidArea : MonoBehaviour
 
     [Tooltip("소행성을 소행성 지대 범위 안에 랜덤하게 지정하기 위한 Transform 변수입니다.")]
     private Transform _asteroidSpawnTransform;
-    // Start is called before the first frame update
+    // 아래 영역 배치·소행성 생성 코드는 실행되지 않는 이전 구현이다.
     void Start() {
         /*
         _asteroidSpawnTransform = this.transform;
@@ -32,11 +33,12 @@ public class AsteroidArea : MonoBehaviour
         }
         */
     }
+    // 영역의 추가 초기화는 현재 없다.
     void Awake() {
         
     }
 
-    // Update is called once per frame
+    // 프레임별 소행성 생성·관리 처리는 현재 없다.
     void Update()
     {
         
