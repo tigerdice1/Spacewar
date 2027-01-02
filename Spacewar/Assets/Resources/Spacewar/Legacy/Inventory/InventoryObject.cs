@@ -7,7 +7,10 @@ using System.Runtime.Serialization;
 
 
 [CreateAssetMenu(fileName = "New Inventory", menuName = "Inventory System/Inventory")]
+// 이전 인벤토리 에셋의 틀입니다. 아래 추가·저장·불러오기 코드는 주석 상태입니다.
+// HUD 씬의 PlayerInven.Model.Inventory 및 현재 PlayerBase.Inventory와 다른 구현입니다.
 public class InventoryObject : ScriptableObject{
+    // 주석 처리된 저장 코드에서 사용하던 경로입니다. 현재 저장 동작은 없습니다.
     public string _savePath;
     // [SerializeField]
     // private ItemDB _db;

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+// 플레이어 트리거에 반응하는 자동문. Electricity와 연결하지 않고 문 Transform의 위치로 개폐한다.
 public class Door : MonoBehaviour
 {
     [SerializeField]
@@ -25,6 +26,7 @@ public class Door : MonoBehaviour
         _doorClosedPosition = _door.position;
     }
 
+    // 문 자식과 닫힌 위치를 시작 시 저장한다.
     private void Start(){
         Initialize();
     }
@@ -47,13 +49,16 @@ public class Door : MonoBehaviour
         _isTriggered = false;
     }
 
+    // 문을 월드 Y=-10 위치 쪽으로 보간해 통로를 연다.
     private void OpenDoor(){
         _door.position = Vector3.Lerp(_door.position, new Vector3(_door.position.x,-10.0f,_door.position.z), Time.deltaTime);
     }
 
+    // 초기화할 때 저장한 닫힌 위치 쪽으로 문을 이동시킨다.
     private void CloseDoor(){
         _door.position = Vector3.Lerp(_door.position, _doorClosedPosition, Time.deltaTime);
     }
+    // 열림 요청 중에는 문을 열고, 요청이 없고 지연 시간이 지나면 닫는다.
     private void Update(){
         _autoCloseElapsedSeconds += Time.deltaTime;
         if(_isTriggered){

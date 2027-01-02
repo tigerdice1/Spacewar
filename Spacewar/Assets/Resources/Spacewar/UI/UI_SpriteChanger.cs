@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+// 같은 오브젝트의 Toggle 상태를 읽어 Image에 켜짐·꺼짐 스프라이트를 교체한다.
 public class UI_SpriteChanger : MonoBehaviour
 {
     public Toggle toggle; // Toggle 컴포넌트
@@ -9,6 +10,7 @@ public class UI_SpriteChanger : MonoBehaviour
     public Sprite onSprite; // Toggle이 켜졌을 때 사용할 스프라이트
     public Sprite offSprite; // Toggle이 꺼졌을 때 사용할 스프라이트
 
+    // Toggle과 Image를 캐시하고 값 변경 리스너를 등록한 뒤 최초 상태를 표시한다.
     void Start(){
         toggle = GetComponent<Toggle>();
         targetImage = GetComponent<Image>();

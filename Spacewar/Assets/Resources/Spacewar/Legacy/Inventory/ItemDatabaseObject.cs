@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "New Item Database",menuName = "Inventory System/Items/Database")]
+// 이전 아이템 데이터베이스 에셋입니다. ID 매핑과 직렬화 콜백은 모두 주석 상태입니다.
+// 현재 실행 중에 아이템을 검색하는 ItemManager와는 별개입니다.
 public class ItemDatabaseObject : ScriptableObject//, ISerializationCallbackReceiver
 {
     // 게임을 포함하려는 모든 장면에 아이템 데이터베이스를 드래그앤 드롭 할 필요없다.
