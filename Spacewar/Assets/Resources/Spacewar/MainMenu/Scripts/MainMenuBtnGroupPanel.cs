@@ -13,9 +13,9 @@ public class MainMenuBtnGroupPanel : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        //_startButton.onClick.AddListener();
-        _hostButton.onClick.AddListener(MainMenuController.Instance().OnHostButtonClicked);
-        _joinButton.onClick.AddListener(MainMenuController.Instance().OnJoinButtonClicked);
+        _startButton.onClick.AddListener(MainMenuController.Instance().NewGameDialogYes);
+        _hostButton.interactable = false;
+        _joinButton.interactable = false;
         //_settingsButton.onClick.AddListener();
         _exitButton.onClick.AddListener(MainMenuController.Instance().OnExitButtonClicked);
     }

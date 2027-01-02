@@ -1,10 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Photon.Pun;
-using Photon.Realtime;
 
-public class Electricity : MonoBehaviourPunCallbacks
+public class Electricity : MonoBehaviour
 {
     #region Public Variables
     public int Priority;

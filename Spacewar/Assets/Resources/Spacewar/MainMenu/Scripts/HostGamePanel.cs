@@ -13,10 +13,10 @@ public class HostGamePanel : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        _createRoomButton.onClick.AddListener(MainMenuController.Instance().OnHostStartButtonClicked);
+        _createRoomButton.interactable = false;
         _backButton.onClick.AddListener(MainMenuController.Instance().OnHostBackButtonClicked);
-        _roomNameInputField.onEndEdit.AddListener(NetworkManager.Instance().SetRoomName);
-        _maxPlayersInputField.onEndEdit.AddListener(NetworkManager.Instance().SetMaxPlayersFromText);
+        _roomNameInputField.onEndEdit.AddListener(NetworkManager.Instance().SetServerName);
+        _maxPlayersInputField.onEndEdit.AddListener(NetworkManager.Instance().SetMaxPlayer);
     }
     void Awake(){
         for (int i = 0; i < transform.childCount; i++){

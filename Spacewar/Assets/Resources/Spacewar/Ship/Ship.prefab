@@ -456,9 +456,6 @@ PrefabInstance:
       addedObject: {fileID: 2286945840663872881}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c868a489781d0b341889304fe33a9631, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 5168192117858895503}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c868a489781d0b341889304fe33a9631, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 6662999809792700242}
     - targetCorrespondingSourceObject: {fileID: 7273234460426374030, guid: c868a489781d0b341889304fe33a9631, type: 3}
       insertIndex: -1
@@ -517,28 +514,6 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 84
   m_CollisionDetection: 2
---- !u!114 &5168192117858895503
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1360285167329767283}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa584fbee541324448dd18d8409c7a41, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ObservedComponentsFoldoutOpen: 1
-  Group: 0
-  prefixField: -1
-  Synchronization: 3
-  OwnershipTransfer: 0
-  observableSearch: 2
-  ObservedComponents: []
-  sceneViewId: 0
-  InstantiationId: 0
-  isRuntimeInstantiated: 0
 --- !u!114 &6662999809792700242
 MonoBehaviour:
   m_ObjectHideFlags: 0

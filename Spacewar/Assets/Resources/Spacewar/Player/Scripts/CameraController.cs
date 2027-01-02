@@ -1,83 +1,49 @@
 using UnityEngine;
 
-public class CameraController : MonoBehaviour
-{
-    /* Essential Variables */
-    // Specifies the main camera. If not, you may not be able to see the time point properly.
-    #region Private Variables
-
-    [SerializeField]
-    [Tooltip("카메라")]
-    private Camera _camera;
-
-    /* Optional Variables */
-    [SerializeField]
-    [Tooltip("따라갈 물체")]
-    private Transform _followTarget;
-
-    [field: SerializeField]
-    [Tooltip("카메라와 따라갈 물체 사이의 거리")]
-    private Vector3 _offset;
-    private float _followSpeed = 8.0f;
-
-	[Tooltip("카메라가 해당 물체를 따라가게 할지 선택합니다")]
+public class CameraController : MonoBehaviour {
+    [SerializeField] private Camera _camera;
+    [SerializeField] private Transform _followTarget;
+    [SerializeField] private Vector3 _offset = new Vector3(0f, 15f, 0f);
+    [SerializeField, Min(0f)] private float _followSpeed = 8f;
     private bool _isFollowing = true;
-
-    #endregion Private Variables
-
-    #region Public Properties
+    private bool _ownsCamera;
 
     public Camera Camera => _camera;
 
-    #endregion Public Properties
-
-    #region Public Methods
-
-        // Change the target to follow
-    public void SetFollowTarget(Transform target){
-        _followTarget = target;
-    }
-        // Select whether the camera tracks the target.
-    public void SetFollowEnabled(bool isFollowing){
-        _isFollowing = isFollowing;
-    }
-    
-    // Move the location of the camera to the target location.
-    public void SnapToTarget(){
-        if(_followTarget != null){
-            Vector3 targetPosition = _followTarget.position + _offset;
-            _camera.transform.position = targetPosition;
-        }
-    }
-
-    #endregion Public Methods
-    
-    #region Private Methods
-    public void Initialize(){
-        if(!_camera){
+    public void Initialize() {
+        if (!_camera) {
             GameObject cameraObject = new GameObject("PlayerCamera");
             _camera = cameraObject.AddComponent<Camera>();
-            cameraObject.transform.rotation = Quaternion.Euler(90.0f, 0.0f, 0.0f);
+            cameraObject.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            _ownsCamera = true;
         }
-        
+        SetLocalCameraActive(true);
         SnapToTarget();
     }
 
-    private void SmoothFollowTarget(){
-        if(!_isFollowing || !_followTarget || !_camera)
-            return;
-            
-        Vector3 targetPosition = 
-        _followTarget.position + _offset;
-        float t =   Time.deltaTime * _followSpeed;
-        _camera.transform.position = Vector3.Lerp(_camera.transform.position, targetPosition, t);
-        
+    public void SetLocalCameraActive(bool active) {
+        if (_camera) _camera.enabled = active;
     }
-    
-    #endregion Private Methods
 
-    void LateUpdate(){
-        SmoothFollowTarget();
-        
+    public void SetFollowTarget(Transform target) {
+        _followTarget = target;
+    }
+
+    public void SetFollowEnabled(bool isFollowing) {
+        _isFollowing = isFollowing;
+    }
+
+    public void SnapToTarget() {
+        if (_camera && _followTarget) _camera.transform.position = _followTarget.position + _offset;
+    }
+
+    private void LateUpdate() {
+        if (!_isFollowing || !_followTarget || !_camera || !_camera.enabled) return;
+        Vector3 targetPosition = _followTarget.position + _offset;
+        _camera.transform.position = Vector3.Lerp(_camera.transform.position, targetPosition, Time.deltaTime * _followSpeed);
+    }
+
+    private void OnDestroy() {
+        if (_ownsCamera && _camera) Destroy(_camera.gameObject);
     }
 }

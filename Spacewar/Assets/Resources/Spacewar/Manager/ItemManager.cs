@@ -1,8 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Photon.Realtime;
-using Photon.Pun;
 
 public class ItemManager : MonoBehaviour
 {
@@ -33,23 +31,15 @@ public class ItemManager : MonoBehaviour
         return null;
     }
     public Transform InstantiateItem(int id, Vector3 position, Quaternion rotation){
-        return PhotonNetwork.Instantiate(FindItemPathByID(id), position, rotation).transform;
+        GameObject prefab = FindItemByID(id);
+        return Instantiate(prefab, position, rotation).transform;
     }
-    /*
-    public void RequestInstantiateItem(int id, Vector3 position, Quaternion rotation){
-        PhotonView targetPhotonView = gameObject.GetComponent<PhotonView>();
-        if (targetPhotonView != null){
-            // 해당 오브젝트의 소유자에게 "InstantiateItem" RPC 호출
-            targetPhotonView.RPC("InstantiateItem", RpcTarget.MasterClient, id, position, rotation);
-        }
-    }
-    */
     public void DropItem(Transform transform, int inventoryIndex, PlayerBase itemUser){
         var player = transform.gameObject.GetComponent<PlayerBase>();
         if(player != null){
             CustomTypes.ItemData itemToDrop = player.Inventory[inventoryIndex];
             if(itemToDrop.ID != 0){
-                PhotonNetwork.Instantiate(FindItemPathByID(itemToDrop.ID), transform.position, transform.rotation);
+                InstantiateItem(itemToDrop.ID, transform.position, transform.rotation);
                 itemToDrop.ClearItemData();
             }
         }

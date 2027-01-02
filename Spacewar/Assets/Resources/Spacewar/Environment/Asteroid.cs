@@ -1,10 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Photon.Pun;
-using Photon.Realtime;
 
-public class Asteroid : MonoBehaviourPunCallbacks
+public class Asteroid : MonoBehaviour
 {
     [Tooltip("소행성의 초기 방향을 지정하는 변수입니다. 자동으로 지정됩니다.")]
     private Vector3 _moveDirection;
@@ -50,22 +48,6 @@ public class Asteroid : MonoBehaviourPunCallbacks
     }
     
     
-    [PunRPC]
-    private void DestroyAsteroid(){
-        if(photonView.IsMine){
-            PhotonNetwork.Destroy(gameObject);
-        }
-        else{
-            RequestDestroyAsteroid();
-        }
-    }
-    public void RequestDestroyAsteroid(){
-        PhotonView targetPhotonView = gameObject.GetComponent<PhotonView>();
-        if (targetPhotonView != null){
-            // 해당 오브젝트의 소유자에게 "DestroyAsteroid" RPC 호출
-            targetPhotonView.RPC("DestroyAsteroid", RpcTarget.AllBuffered);
-        }
-    }
     // Start is called before the first frame update
     void Start(){
         Initialize();

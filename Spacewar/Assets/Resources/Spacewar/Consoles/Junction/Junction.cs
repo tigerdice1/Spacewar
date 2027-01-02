@@ -1,14 +1,15 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Photon.Pun;
-using Photon.Realtime;
+using UnityEngine.Serialization;
 
-public class Junction : FixableObjects
+public class Junction : RepairableObject
 {
     public float TotalPowerConsumption = 0f;
+    [FormerlySerializedAs("_generatorConsole")]
     [SerializeField]
     private PowerGenerator _generator;
+    [FormerlySerializedAs("_connectedObjectsList")]
     [SerializeField]
     private List<Electricity> _powerConsumers;
     private void CalculateTotalPowerConsumption(){

@@ -1,87 +1,75 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class ControlPanel : FixableObjects
-{
-    #region Private Variables
-    private Electricity _electricity;
-    #endregion Private Variables
+public class ControlPanel : RepairableObject {
+    // Multiple consoles can point to the same device. Only the panel that
+    // acquired the device may release it.
+    private static readonly Dictionary<GameObject, ControlPanel> OccupiedDevices =
+        new Dictionary<GameObject, ControlPanel>();
 
-    #region Protected Methods
-    protected override void Initialize(){
+    private Electricity _electricity;
+    private PlayerBase _operator;
+    private GameObject _heldDevice;
+
+    public event System.Action Released;
+    public GameObject ControlTarget => _objectToControl;
+    public bool IsOccupied => _objectToControl && OccupiedDevices.ContainsKey(_objectToControl);
+
+    private bool CanOperate => isActiveAndEnabled && _isInteractive && _durability > 0f
+        && _objectToControl && _objectToControl.activeInHierarchy
+        && _electricity && _electricity.IsPowered && _electricity.State != CustomTypes.ElectricState.OFF;
+
+    private void Start() {
+        Initialize();
+    }
+
+    protected override void Initialize() {
         base.Initialize();
         _electricity = GetComponent<Electricity>();
-    }
-    protected void OnDebugMode(){
-        if(!GetComponent<Electricity>()) Debug.Log("Electricity is not Loaded. Please add Electricity Module. Location : " + gameObject);
-    }
-    #endregion Protected Methods
-
-    #region Public Methods
-    public bool SwapControlObject(PlayerController playerController){
-        if(!_electricity.IsPowered){
-            // 전력이 부족하거나 없을 경우 액션
-
-            return false;
+        if (!_objectToControl || !_electricity) {
+            Debug.LogError("ControlPanel requires Electricity and a control target.", this);
         }
-        else{
-            if(_isInteractive){
-                // 콘솔이 사용가능할 때 액션
-                if(playerController.ControlObject ==_objectToControl){
-                    playerController.ControlObject = playerController.DefaultPlayer;
-                }
-                else{
-                    playerController.ControlObject = _objectToControl;
-                }
-                if(_soloUseOnly) _isInteractive = false;
-            }
-            else{
-                // 콘솔이 사용불가할 때 액션
-                playerController.ControlObject = playerController.DefaultPlayer;
-                if(_soloUseOnly) _isInteractive = true;
-            }
-        }
-        playerController.gameObject.GetComponent<CameraController>().SetFollowTarget(playerController.ControlObject);
+    }
+
+    public bool TryAcquire(PlayerBase player) {
+        if (!player || !player.isActiveAndEnabled || !CanOperate || IsOccupied
+            || !ReferenceEquals(_heldDevice, null)) return false;
+
+        _operator = player;
+        _heldDevice = _objectToControl;
+        OccupiedDevices.Add(_heldDevice, this);
         return true;
-        /*
-        if(_electricity.IsPowered){ // 전력이 들어와 있을 경우
-            if(_isInteractive){ // 현재 콘솔이 사용가능한 상태일 때
-                if(_triggeredControllers.Contains(activatedPlayerController)){
-                    _electricity.SetActiveState(CustomTypes.ElectricState.ACTIVE);
-                    _handlingPlayers.Add(activatedPlayerController.DefaultPlayer.GetComponent<PlayerBase>());
-                    activatedPlayerController.ControlObject = _objectToControl;
-                    activatedPlayerController.gameObject.GetComponent<CameraController>().SetFollowTarget(_objectToControl);
-                }
-                if(_soloUseOnly){
-                    _isInteractive = false;
-                }
-            }
-            else if(!_isInteractive){ // 현재 콘솔이 사용 불가능한 상태일 때
-                if(_triggeredControllers.Contains(activatedPlayerController)){
-                    _electricity.SetActiveState(CustomTypes.ElectricState.IDLE);
-                    activatedPlayerController.ControlObject = activatedPlayerController.DefaultPlayer;
-                    activatedPlayerController.gameObject.GetComponent<CameraController>().SetFollowTarget(activatedPlayerController.DefaultPlayer);
-                    _handlingPlayers.Remove(activatedPlayerController.ControlObject.GetComponent<PlayerBase>());
-                }
-                if(_soloUseOnly){
-                    _isInteractive = true;
-                }
-            }    
-            return true;
-        }
-        else if(!_electricity.IsPowered){ // 전력이 부족하거나 없을 경우
-            return false;
-        }
-        return false;
-        */
     }
-    #endregion Public Methods
 
-    protected void Start(){
-        Initialize();
-        if(GameManager.Instance().IsDebugMode){
-            OnDebugMode();
+    public bool IsHeldBy(PlayerBase player) {
+        return player && player.isActiveAndEnabled && _operator == player
+            && CanOperate && _heldDevice == _objectToControl;
+    }
+
+    public bool Release(PlayerBase player) {
+        if (ReferenceEquals(_operator, null) || !ReferenceEquals(_operator, player)) return false;
+        ClearOccupant();
+        return true;
+    }
+
+    private void ClearOccupant() {
+        if (ReferenceEquals(_heldDevice, null)) return;
+        // Destroyed Unity objects can still be dictionary keys.
+        if (OccupiedDevices.TryGetValue(_heldDevice, out ControlPanel panel) && panel == this) {
+            OccupiedDevices.Remove(_heldDevice);
         }
+        _heldDevice = null;
+        _operator = null;
+        // Stop the previous input immediately, even during a same-frame handoff.
+        Released?.Invoke();
+    }
+
+    protected override void Update() {
+        base.Update();
+        if (!ReferenceEquals(_heldDevice, null) && !IsHeldBy(_operator)) ClearOccupant();
+    }
+
+    private void OnDisable() {
+        ClearOccupant();
     }
 }

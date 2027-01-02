@@ -64,15 +64,6 @@ PrefabInstance:
       addedObject: {fileID: 2174963009548402182}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1a8239c3c7fbf3a468d363e2212e8a95, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 5544901344859278883}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1a8239c3c7fbf3a468d363e2212e8a95, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 7037395096314547634}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1a8239c3c7fbf3a468d363e2212e8a95, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: -3842517400415985829}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1a8239c3c7fbf3a468d363e2212e8a95, type: 3}
-      insertIndex: -1
       addedObject: {fileID: -3469176138306958581}
   m_SourcePrefab: {fileID: 100100000, guid: 1a8239c3c7fbf3a468d363e2212e8a95, type: 3}
 --- !u!1 &5706794083813297539 stripped
@@ -128,62 +119,6 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &5544901344859278883
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5706794083813297539}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64179f3720bbfe947b7724caa67b7c1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_SynchronizeVelocity: 1
-  m_SynchronizeAngularVelocity: 1
-  m_TeleportEnabled: 0
-  m_TeleportIfDistanceGreaterThan: 3
---- !u!114 &7037395096314547634
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5706794083813297539}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 627855c7f81362d41938ffe0b1475957, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_SynchronizePosition: 1
-  m_SynchronizeRotation: 1
-  m_SynchronizeScale: 1
-  m_UseLocal: 1
---- !u!114 &-3842517400415985829
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5706794083813297539}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa584fbee541324448dd18d8409c7a41, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ObservedComponentsFoldoutOpen: 1
-  Group: 0
-  prefixField: 0
-  Synchronization: 3
-  OwnershipTransfer: 0
-  observableSearch: 0
-  ObservedComponents:
-  - {fileID: 5544901344859278883}
-  - {fileID: 7037395096314547634}
-  sceneViewId: 0
-  InstantiationId: 0
-  isRuntimeInstantiated: 0
 --- !u!114 &-3469176138306958581
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,8 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Photon.Pun;
-using Photon.Realtime;
+using UnityEngine.Serialization;
 
 public class Turret : MonoBehaviour, IAimable, IPrimaryActions
 {
@@ -14,6 +13,7 @@ public class Turret : MonoBehaviour, IAimable, IPrimaryActions
     [SerializeField]
     private GameObject _bulletPrefab;
     [SerializeField]    
+    [FormerlySerializedAs("_bulletSpawnPoints")]
     private List<Transform> _muzzlePoints = new List<Transform>();
     private int _nextMuzzleIndex = 0;
     private bool _isFiring = false;
@@ -27,85 +27,42 @@ public class Turret : MonoBehaviour, IAimable, IPrimaryActions
         set => _muzzlePoints = value;
     }
 
-        public bool IsFiring{
-        get => _isFiring;
-        set => _isFiring = value;
+    public bool IsFiring => _isFiring;
+
+    private void Awake() {
+        _secondsPerShot = _rpm > 0f ? 60f / _rpm : float.PositiveInfinity;
     }
 
-    void Initialize(){
-        // RPM을 기반으로 초당 발사 간격 계산
-        _secondsPerShot = 60f / _rpm;
+    public void Look(Vector3 targetPosition) {
+        Vector3 direction = Vector3.ProjectOnPlane(targetPosition - transform.position, transform.up);
+        if (direction.sqrMagnitude < 0.0001f) return;
+        Quaternion target = Quaternion.LookRotation(direction, transform.up);
+        transform.rotation = Quaternion.Slerp(transform.rotation, target, Mathf.Clamp01(TurretRotationSpeed));
     }
 
-        void Awake(){
-        Initialize();
+    public void BeginPrimaryAction() {
+        _isFiring = isActiveAndEnabled;
     }
 
-    void OnDebugMode(){
-
+    public void EndPrimaryAction() {
+        _isFiring = false;
     }
 
-    public void Move(PlayerController controller){
-        // Turret Wont move.
+    private void OnDisable() {
+        EndPrimaryAction();
     }
 
-    public void Look(Vector3 targetPosition){
-        
-    }
-
-    public void BeginPrimaryAction(){
-
-    }
-
-    public void EndPrimaryAction(){
-
-    }
-
-    public void HandleLeftMouseClick(PlayerController controller){
-        IsFiring = true;
-    }
-
-    public void UpdateAnimation(PlayerController controller){
-        // 필요 시 구현
-    }
-
-    private void UpdateFiring(){
+    private void LateUpdate() {
+        if (!_isFiring || _muzzlePoints == null || _muzzlePoints.Count == 0) return;
         _fireElapsedSeconds += Time.deltaTime;
-        if (_fireElapsedSeconds >= _secondsPerShot)
-        {
-            if (_muzzlePoints.Count == 0)
-            {
-                Debug.LogWarning("Bullet Spawn Points are not assigned.");
-                return;
-            }
+        if (_fireElapsedSeconds < _secondsPerShot) return;
+        _fireElapsedSeconds = 0f;
+        _nextMuzzleIndex %= _muzzlePoints.Count;
+        Transform muzzle = _muzzlePoints[_nextMuzzleIndex++];
+        if (!muzzle) return;
 
-            // 순환하여 발사 위치 선택
-            _nextMuzzleIndex %= _muzzlePoints.Count;
-            Transform spawnPoint = _muzzlePoints[_nextMuzzleIndex];
-            GameObject bulletInstance;
-             // 탄환 인스턴스 생성
-            bulletInstance = PhotonNetwork.Instantiate(PrefabPath.BulletPrefabPath, spawnPoint.position, spawnPoint.rotation);
-            
-
-            // 탄환의 OwnerShip 설정
-            Projectile projectile = bulletInstance.GetComponent<Projectile>();
-            if (projectile != null){
-                projectile.OwnerShip = _ownerShip;
-            }
-
-            _fireElapsedSeconds = 0f;
-            _nextMuzzleIndex++;
-        }
-    }
-
-    // Start is called before the first frame update
-
-
-    // Update is called once per frame
-    void Update()
-    {
-        if(_isFiring){
-            UpdateFiring();
-        }
+        if (!_bulletPrefab) return;
+        GameObject bullet = Instantiate(_bulletPrefab, muzzle.position, muzzle.rotation);
+        if (bullet && bullet.TryGetComponent(out Projectile projectile)) projectile.OwnerShip = _ownerShip;
     }
 }

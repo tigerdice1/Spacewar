@@ -1,10 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Photon.Pun;
-using Photon.Realtime;
 
-public class UIManager : MonoBehaviourPunCallbacks
+public class UIManager : MonoBehaviour
 {
     public bool IsOtherUIVisible;
     private UI_Base _playerUI;
@@ -68,8 +66,6 @@ public class UIManager : MonoBehaviourPunCallbacks
     }
     // Start is called before the first frame update
     void Start(){
-        if(photonView.IsMine){
-            Initialize();
-        }
+        if (_playerUI) Initialize();
     }
 }

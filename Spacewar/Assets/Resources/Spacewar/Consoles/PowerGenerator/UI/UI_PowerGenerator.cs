@@ -1,46 +1,33 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using Photon.Pun;
-using Photon.Realtime;
-using System.Linq;
 
-public class UI_PowerGenerator : UI_Base
-{
-    [SerializeField]
+public class UI_PowerGenerator : UI_Base {
     public PowerGenerator PowerGenerator;
-    [SerializeField]
-    private Toggle _powerToggle;
-    [SerializeField]
-    private UI_Radial_Load _loadGauge;
-    [SerializeField]
-    private UI_Radial_Temperature _temperatureGauge;
-    [SerializeField]
-    private UI_FuelBar _fuelBar;
+    [SerializeField] private Toggle _powerToggle;
+    [SerializeField] private UI_Radial_Load _loadGauge;
+    [SerializeField] private UI_Radial_Temperature _temperatureGauge;
+    [SerializeField] private UI_FuelBar _fuelBar;
 
-    [PunRPC]
-    private void SetGeneratorStateRPC(bool isOn){
-        PowerGenerator.SetGeneratorState(isOn);
-    }
-    private void OnToggleValueChanged(bool isOn){
-        photonView.RPC("SetGeneratorStateRPC", RpcTarget.AllBuffered, isOn);
-    }
-
-    protected void Start(){
-        _powerToggle.onValueChanged.AddListener(OnToggleValueChanged);
-        _loadGauge.PowerGenerator = PowerGenerator;
-        _temperatureGauge.PowerGenerator = PowerGenerator;
+    protected override void Start() {
+        base.Start();
+        if (!_powerToggle) _powerToggle = GetComponentInChildren<Toggle>(true);
+        if (!_loadGauge) _loadGauge = GetComponentInChildren<UI_Radial_Load>(true);
+        if (!_temperatureGauge) _temperatureGauge = GetComponentInChildren<UI_Radial_Temperature>(true);
+        if (!_fuelBar) _fuelBar = GetComponentInChildren<UI_FuelBar>(true);
+        if (_loadGauge) _loadGauge.PowerGenerator = PowerGenerator;
+        if (_temperatureGauge) _temperatureGauge.PowerGenerator = PowerGenerator;
+        if (_fuelBar) _fuelBar.PowerGenerator = PowerGenerator;
+        if (_powerToggle) {
+            if (PowerGenerator) _powerToggle.SetIsOnWithoutNotify(PowerGenerator.IsRunning);
+            _powerToggle.onValueChanged.AddListener(OnToggleValueChanged);
+        }
     }
 
-    protected void Awake(){
-        Transform[] allTransforms = Resources.FindObjectsOfTypeAll<Transform>();
-        _powerToggle = allTransforms.FirstOrDefault(t => t.gameObject.name == "Generator_UI_Button").GetComponent<Toggle>();
-        _loadGauge = allTransforms.FirstOrDefault(t => t.gameObject.name == "Generator_UI_Load").GetComponent<UI_Radial_Load>();
-        
-        _temperatureGauge = allTransforms.FirstOrDefault(t => t.gameObject.name == "Generator_UI_Temperture").GetComponent<UI_Radial_Temperature>();
-        
-        _fuelBar = allTransforms.FirstOrDefault(t => t.gameObject.name == "Generator_UI_FuelBar").GetComponent<UI_FuelBar>();
-        _fuelBar.PowerGenerator = PowerGenerator;
+    private void OnDestroy() {
+        if (_powerToggle) _powerToggle.onValueChanged.RemoveListener(OnToggleValueChanged);
+    }
+
+    private void OnToggleValueChanged(bool isOn) {
+        if (PowerGenerator) PowerGenerator.SetGeneratorState(isOn);
     }
 }

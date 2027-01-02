@@ -1,19 +1,24 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Photon.Pun;
-using Photon.Realtime;
+using UnityEngine.Serialization;
 
-public class PowerGenerator : FixableObjects, IPunObservable{
+public class PowerGenerator : RepairableObject{
     #region Public Variables
 
+    [FormerlySerializedAs("CurrentThermal")]
     public float CurrentTemperature;
+    [FormerlySerializedAs("CriticalThermal")]
     public float CriticalTemperature;
     public float CurrentFuel;
+    [FormerlySerializedAs("MaxFuel")]
     public float FuelCapacity;
+    [FormerlySerializedAs("MaxPower")]
     public float RatedPower;
     [Range(0, 120)]
+    [FormerlySerializedAs("Load")]
     public float LoadPercent;
+    [FormerlySerializedAs("IsPowered")]
     public bool IsRunning;
 
     #endregion Public Variables
@@ -24,13 +29,16 @@ public class PowerGenerator : FixableObjects, IPunObservable{
     private Junction _connectedJunction;
     [SerializeField]
     [Range(0, 100)]
+    [FormerlySerializedAs("_efficiency")]
     private float _efficiencyPercent;
     [SerializeField]
     private float _outputPower;
     
     [SerializeField]
+    [FormerlySerializedAs("_criticalThermalTimer")]
     private float _overheatLimitSeconds;
     [SerializeField]
+    [FormerlySerializedAs("_isCritical")]
     private bool _isOverheating;
 
     /* 시간계산용 변수 */
@@ -40,23 +48,6 @@ public class PowerGenerator : FixableObjects, IPunObservable{
     #endregion Private Variables
 
     #region Public Methods
-    public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info){
-        if ( stream.IsWriting ){
-            stream.SendNext(CurrentTemperature);
-            stream.SendNext(CurrentFuel);
-            stream.SendNext(LoadPercent);
-            stream.SendNext(IsRunning);
-            stream.SendNext(_durability);
-        }
-        else if ( stream.IsReading ){
-            CurrentTemperature = (float) stream.ReceiveNext();
-            CurrentFuel = (float) stream.ReceiveNext();
-            LoadPercent = (float) stream.ReceiveNext();
-            IsRunning = (bool) stream.ReceiveNext();
-            _durability = (float) stream.ReceiveNext();
-
-        }
-    }
 
     public void SetGeneratorState(bool isOn){
         IsRunning = isOn;
@@ -68,7 +59,7 @@ public class PowerGenerator : FixableObjects, IPunObservable{
         // 목표로드율을 구합니다.
         // 목표로드율은 0% 보다 낮거나 100% 보다 클 수 없으므로 Clamp로 범위를 제한합니다.
         // 현재로드율을 목표로드율까지 서서히 조정합니다.
-        float targetLoadPercent = (powerDemand / RatedPower) * 100.0f;
+        float targetLoadPercent = RatedPower > 0f ? (powerDemand / RatedPower) * 100f : 0f;
         float clampedLoadPercent = Mathf.Clamp(targetLoadPercent, 0.0f, 120.0f);
         LoadPercent = Mathf.Lerp(LoadPercent, clampedLoadPercent, Time.deltaTime * 2.0f);
     }
@@ -137,15 +128,26 @@ public class PowerGenerator : FixableObjects, IPunObservable{
     private void ConsumeFuelAndUpdateOutput(){
         // 현재로드율 / (효율^2) 만큼 현재 연료량에서 뺍니다.
         // 출력은 최대출력 / 100 * 현재로드율
-        CurrentFuel -= (LoadPercent / Mathf.Pow(_efficiencyPercent, 2.0f)) * Time.deltaTime;
+        CurrentFuel -= (LoadPercent / Mathf.Max(1f, _efficiencyPercent * _efficiencyPercent)) * Time.deltaTime;
         _outputPower = RatedPower / 100.0f * LoadPercent;
     }
 
     #endregion Private Methods
 
     protected void Awake(){
-        ConsoleUI.GetComponent<UI_PowerGenerator>().PowerGenerator = this;
+        if (ConsoleUI && ConsoleUI.TryGetComponent(out UI_PowerGenerator panel)) {
+            panel.PowerGenerator = this;
+            SetPanelVisible(false);
+        }
     }
+    public bool SetPanelVisible(bool visible) {
+        if (!ConsoleUI || !ConsoleUI.TryGetComponent(out CanvasGroup group)) return false;
+        group.alpha = visible ? 1f : 0f;
+        group.interactable = visible;
+        group.blocksRaycasts = visible;
+        return true;
+    }
+
     protected void Start(){
         Initialize();
     }

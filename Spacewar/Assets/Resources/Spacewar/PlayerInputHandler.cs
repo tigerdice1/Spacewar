@@ -9,7 +9,7 @@ public class PlayerInputHandler : MonoBehaviour
     public event Action InteractionRequested;
     public event Action InventoryRequested;
     public event Action CloseUIRequested;
-    public event Action UseItemRequested;
+    public event Action UseSelectedItemRequested;
     public event Action DropItemRequested;
 
     public event Action PrimaryActionStarted;
@@ -42,7 +42,7 @@ public class PlayerInputHandler : MonoBehaviour
         if(Input.GetKeyDown(KeyCode.Escape))
             CloseUIRequested?.Invoke();
         if(Input.GetKeyDown(KeyCode.F))
-            UseItemRequested?.Invoke();
+            UseSelectedItemRequested?.Invoke();
         if(Input.GetKeyDown(KeyCode.G))
             DropItemRequested?.Invoke();
 

@@ -1,15 +1,15 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Photon.Realtime;
-using Photon.Pun;
-using CustomTypes;
+using UnityEngine.Serialization;
 
-public class GameManager : MonoBehaviourPunCallbacks
+public class GameManager : MonoBehaviour
 {
     #region Public Variables
+    [FormerlySerializedAs("_playerModels")]
     public GameObject[] _playerModelPrefabs;
+    [FormerlySerializedAs("_playerController")]
     public GameObject _playerControllerPrefab;
+    [FormerlySerializedAs("_playerUI")]
     public GameObject _playerUIPrefab;
     
     #endregion Public Variables
@@ -31,9 +31,6 @@ public class GameManager : MonoBehaviourPunCallbacks
     [SerializeField]
     private List<AsteroidArea> _asteroidAreas;
 
-    private List<Player> _team1Players = new List<Player>();
-    private List<Player> _team2Players = new List<Player>();
-
     #endregion Private Variables
     
     #region Public Properties
@@ -47,89 +44,36 @@ public class GameManager : MonoBehaviourPunCallbacks
 
     #endregion Public Properties
 
-    private void GroupPlayersByTeam(){
-        Player[] players = PhotonNetwork.PlayerList;
-        foreach(Player player in players){
-            if(player.CustomProperties.ContainsKey("Team")){
-                if((int)player.CustomProperties["Team"] == 0){
-                    _team1Players.Add(player);
-                }
-                else if((int)player.CustomProperties["Team"] == 1){
-                        _team2Players.Add(player);
-                }
-            }
+    private void SpawnLocalPlayer() {
+        if (_playerModelPrefabs == null || _playerModelPrefabs.Length == 0 ||
+            !_playerModelPrefabs[0] || !_playerControllerPrefab) {
+            Debug.LogError("Missing local crew prefabs.", this);
+            return;
         }
+        GameObject model = Instantiate(_playerModelPrefabs[0], Vector3.zero, Quaternion.identity);
+        GameObject controller = Instantiate(_playerControllerPrefab, Vector3.zero, Quaternion.identity);
+        BindLocalCrew(model, controller, _playerUIPrefab);
     }
 
-    private void SpawnNetworkPlayer(){
-            int modelIndex = Random.Range(0, _playerModelPrefabs.Length);
-            string selectedModelName = _playerModelPrefabs[modelIndex].name;
+    private void BindLocalCrew(GameObject model, GameObject controller, GameObject uiPrefab) {
+        if (!model || !controller || !controller.TryGetComponent(out PlayerController player)) {
+            Debug.LogError("Missing player model or controller.", this);
+            return;
+        }
+        player.OwnedPlayer = model;
+        if (!uiPrefab) return;
 
-            // Photon Custom Properties에 선택된 모델 저장
-            /*
-            ExitGames.Client.Photon.Hashtable playerProps = new ExitGames.Client.Photon.Hashtable();
-            playerProps.Add("playerModel", selectedModelName);
-            PhotonNetwork.LocalPlayer.SetCustomProperties(playerProps);
-            */
-
-            // 모델 인스턴스화
-            GameObject playerModel = PhotonNetwork.Instantiate(PrefabPath.PlayerModelPrefabPath, Vector3.zero, Quaternion.identity);
-            playerModel.transform.SetParent(null);
-            // 추가로, 캐릭터 컨트롤러 등을 부착하는 코드를 여기에 작성
-            GameObject playerController = PhotonNetwork.Instantiate(PrefabPath.PlayerControllerPrefabPath, Vector3.zero, Quaternion.identity);
-            GameObject playerUIPrefab = Resources.Load<GameObject>(PrefabPath.PlayerUIPrefabPath);
-            GameObject playerUI = Instantiate(playerUIPrefab, Vector3.zero, Quaternion.identity);
-            
-            playerController.GetComponent<PlayerController>().DefaultPlayer = playerModel;
-            playerUI.GetComponent<UI_Player>().OwnController = playerController.GetComponent<PlayerController>();
-            
-            playerController.GetComponent<UIManager>().SetPlayerUI(playerUI.GetComponent<UI_Base>());
-            
-            //GameObject playerUI = Instantiate(_playerUIPrefab, Vector3.zero, Quaternion.identity);
-           //playerUI.GetComponent<UI_Player>().OwnController = playerController.GetComponent<PlayerController>();
-            //playerController.GetComponent<PlayerController>().PlayerUI = playerUI; 
+        GameObject hud = Instantiate(uiPrefab, Vector3.zero, Quaternion.identity);
+        if (!hud.TryGetComponent(out UI_Player playerUI)) return;
+        playerUI.OwnController = player;
+        if (controller.TryGetComponent(out UIManager uiManager)) uiManager.SetPlayerUI(playerUI);
     }
 
-        private void SpawnDebugPlayer(){
-            // 모델 인스턴스화
-            GameObject playerModel = Instantiate(_playerModelPrefabs[0], Vector3.zero, Quaternion.identity);
-            // 추가로, 캐릭터 컨트롤러 등을 부착하는 코드를 여기에 작성
-            playerModel.transform.SetParent(null);
-            
-            GameObject playerController = Instantiate(_playerControllerPrefab, Vector3.zero, Quaternion.identity);
-            playerController.GetComponent<PlayerController>().DefaultPlayer = playerModel;
-            GameObject playerUI = Instantiate(_playerUIPrefab, Vector3.zero, Quaternion.identity);
-            playerUI.GetComponent<UI_Player>().OwnController = playerController.GetComponent<PlayerController>();
-            playerController.GetComponent<UIManager>().SetPlayerUI(playerUI.GetComponent<UI_Base>());
-            
+    private void Awake() {
+        if (!_instance) _instance = this;
     }
 
-    void Awake(){
-        if(_instance == null){
-            _instance = this;
-        }
-    }
-
-    // Start is called before the first frame update
-    void Start(){
-        if(IsDebugMode){
-            //SpawnDebugPlayer();
-        }
-        else if(PhotonNetwork.IsConnected){
-            GroupPlayersByTeam();
-            SpawnNetworkPlayer(); 
-        }
-        
-            /*
-            int asteroidAreaCount = UnityEngine.Random.Range(_minAsteroidAreaCount, _maxAsteroidAreaCount);
-            for(int i = 0; i < asteroidAreaCount; i++){
-            _asteroidAreas.Add(Instantiate(_asteroidArea));
-            */
-    } 
-
-    // Update is called once per frame
-    void Update()
-    {
-        
+    private void Start() {
+        if (_instance == this && !FindAnyObjectByType<PlayerController>()) SpawnLocalPlayer();
     }
 }

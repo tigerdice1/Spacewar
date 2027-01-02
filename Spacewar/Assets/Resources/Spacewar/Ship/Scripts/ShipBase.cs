@@ -77,23 +77,13 @@ public class ShipBase : MonoBehaviour, IMovable, IAimable, IPrimaryActions
         
     }
 
-    public void HandleLeftMouseClick(PlayerController controller){
-        var missileRooms = GetLoadedMissileRooms();
-        foreach (var room in missileRooms){
-            room.LaunchMissile();
+    public void BeginPrimaryAction() {
+        foreach (MissileRoom room in GetLoadedMissileRooms()) {
+            if (room && room.IsMissileLoaded) room.LaunchMissile();
         }
     }
 
-    public void BeginPrimaryAction(){
-
-    }
-
-    public void EndPrimaryAction(){
-
-    }
-
-    public void UpdateAnimation(PlayerController controller){
-        // 필요 시 구현
+    public void EndPrimaryAction() {
     }
 
     protected void Awake(){

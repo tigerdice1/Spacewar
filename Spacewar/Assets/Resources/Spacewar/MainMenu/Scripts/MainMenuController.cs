@@ -62,44 +62,15 @@ public class MainMenuController : MonoBehaviour{
         _lobbyPanel.gameObject.SetActive(false);
         _loadingPanel.gameObject.SetActive(true);
     }
-    public void OnLoginButtonClicked(){
-        if(NetworkManager.Instance().PlayerName == null){
-            UpdateLoginErrorMessage("Player Name is Empty!");
-            return;
-        }
-        if(!NetworkManager.Instance().PlayerName.Equals("")){
-            ActivateLoadingpanel();
-            NetworkManager.Instance().Connect();
-        }
-        else{
-            UpdateLoginErrorMessage("Player Name is invalid.");
-        }
+    public void OnLoginButtonClicked() {
+        ActivateMainpanel();
     }
 
-    public void OnConnectButtonClicked(){
-        NetworkManager.Instance().JoinRoom();
+    public void OnLobbyBackButtonClicked() {
+        ActivateMainpanel();
     }
 
-    public void OnLobbyBackButtonClicked(){
-        NetworkManager.Instance().LeaveLobby();
-        ActivateLoadingpanel();
-    }
-
-    public void OnJoinButtonClicked(){
-        ActivateLoadingpanel();
-        NetworkManager.Instance().ConnectToLobby();
-    }
-
-    public void OnHostButtonClicked(){
-        ActivateHostpanel();
-    }
-
-    public void OnHostStartButtonClicked(){
-        ActivateLoadingpanel();
-        NetworkManager.Instance().CreateRoom();
-    }
-
-    public void OnHostBackButtonClicked(){
+    public void OnHostBackButtonClicked() {
         ActivateMainpanel();
     }
 
@@ -133,7 +104,7 @@ public class MainMenuController : MonoBehaviour{
 
     public void NewGameDialogYes()
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene(NewGameLevel);
+        SceneManager.LoadScene(string.IsNullOrWhiteSpace(NewGameLevel) ? "MP_TestingChamber" : NewGameLevel);
     }
 
     // public void LoadGameDialogYes()
@@ -153,9 +124,7 @@ public class MainMenuController : MonoBehaviour{
     }
 
     private void Start(){
-        if(!NetworkManager.Instance().IsConnected()){
-            ActivateLoginpanel();
-        }
+        ActivateMainpanel();
     }
     private void Awake(){
         if(_instance == null){

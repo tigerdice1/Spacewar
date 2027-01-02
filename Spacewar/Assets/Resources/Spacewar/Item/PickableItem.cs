@@ -1,10 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Photon.Pun;
-using Photon.Realtime;
 
-public class PickableItem : MonoBehaviourPunCallbacks
+public class PickableItem : MonoBehaviour
 {
     /* 새로운 아이템을 추가할 때 필히 ItemManager에 프리펩 경로를 추가해주세요.*/
     #region Public Variables
@@ -18,8 +16,6 @@ public class PickableItem : MonoBehaviourPunCallbacks
     [SerializeField]
     protected Rigidbody _rigidbody;
     protected BoxCollider _boxCollider;
-    protected Vector3 _networkPosition;
-    protected Quaternion _networkRotation;
 
     #endregion Protected Variables
 
@@ -37,11 +33,7 @@ public class PickableItem : MonoBehaviourPunCallbacks
     public void PickupItem(PlayerBase targetPlayer, int targetInventoryIndex){
         if(targetPlayer.Inventory[targetInventoryIndex].ID == 0 && !IsAttached){
             targetPlayer.Inventory[targetInventoryIndex] = ItemInfo;
-            PhotonView targetPhotonView = gameObject.GetComponent<PhotonView>();
-            if (targetPhotonView != null){
-                // 해당 오브젝트의 소유자에게 "DestroyItem" RPC 호출
-                targetPhotonView.RPC("DestroyItem", RpcTarget.AllBuffered);
-            }
+            DestroyItem();
         }
     }
 
@@ -53,13 +45,9 @@ public class PickableItem : MonoBehaviourPunCallbacks
         DestroyItem();
     }
 
-    [PunRPC]
     public void DestroyItem(){
-        if(photonView.IsMine){
-            PhotonNetwork.Destroy(gameObject);
-        }
+        Destroy(gameObject);
     }
-    [PunRPC]
     public void RemovePhysics(){
         _rigidbody.isKinematic = true;
         _rigidbody.useGravity = false;
@@ -73,7 +61,7 @@ public class PickableItem : MonoBehaviourPunCallbacks
     // Start is called before the first frame update
     protected virtual void Start(){
         if(IsAttached) {
-            photonView.RPC("RemovePhysics", RpcTarget.AllBuffered);
+            RemovePhysics();
         }
     }
 

@@ -2,17 +2,14 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
-using Photon.Realtime;
-using Photon.Pun;
 using System;
 
-public class PlayerBase : MonoBehaviourPunCallbacks, IMovable, IAimable, IPrimaryActions, IPunObservable
+public class PlayerBase : MonoBehaviour, IMovable, IAimable, IPrimaryActions
 {
     #region Public Variables
 
     
     public bool IsPickingUpItem;
-    public PlayerController PlayerController;
     public List<CustomTypes.ItemData> Inventory = new List<CustomTypes.ItemData>();
 
     public Transform HandBone;
@@ -22,16 +19,16 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IMovable, IAimable, IPrimar
     public event Action<Collider> OnObjectExitedTrigger;
 
     #endregion Public Variables
-    protected Vector3 _networkPosition;
-    protected Quaternion _networkRotation;
 
     #region Private Variables
 
     private float _skillRepair;
     private float _maxHP;
     private float _currentHP;
-    private float _speed;
-    private float _rotationSpeed;
+    [UnityEngine.Serialization.FormerlySerializedAs("PlayerSpeed")]
+    [SerializeField, Min(0f)] private float _speed = 10f;
+    [UnityEngine.Serialization.FormerlySerializedAs("PlayerRotationSpeed")]
+    [SerializeField, Min(0f)] private float _rotationSpeed = 10f;
     private Animator _animator;
     private Rigidbody _rigidbody;
 
@@ -68,23 +65,6 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IMovable, IAimable, IPrimar
     #endregion Protected Methods
 
     #region Public Methods
-    public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info){
-        if ( stream.IsWriting )
-        {
-            stream.SendNext(_rigidbody.position);
-            stream.SendNext(_rigidbody.rotation);
-            stream.SendNext(_rigidbody.linearVelocity);
-        }
-        else if ( stream.IsReading )
-        {
-            _networkPosition = (Vector3) stream.ReceiveNext();
-            _networkRotation = (Quaternion) stream.ReceiveNext();
-            _rigidbody.linearVelocity = (Vector3) stream.ReceiveNext();
-
-            float lag = Mathf.Abs((float) (PhotonNetwork.Time - info.SentServerTime));
-            _rigidbody.position += _rigidbody.linearVelocity * lag;
-        }
-    }
     
     public virtual void DropItemAnimation(){
         _animator.SetTrigger("DropItem");
@@ -103,38 +83,14 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IMovable, IAimable, IPrimar
         }
         AttachedItem = ItemManager.Instance().InstantiateItem(Inventory[inventoryIndex].ID, HandBone.position, HandBone.rotation * Quaternion.Euler(0.0f, -90f, 0.0f)).transform;
 
-
-        photonView.RPC("SetItemAttachment", RpcTarget.AllBuffered, AttachedItem.GetComponent<PhotonView>().ViewID);
-    
     }
 
-
-    [PunRPC]
-    public void SetItemAttachment(int itemPhotonViewID){
-    // 전송받은 ID를 사용해 해당 아이템을 찾음
-    PhotonView itemPhotonView = PhotonView.Find(itemPhotonViewID);
-
-    if (itemPhotonView != null){
-        AttachedItem = itemPhotonView.transform;
-        var pickableItem = AttachedItem.GetComponent<PickableItem>();
-
-        if (pickableItem != null){
-            pickableItem.IsAttached = true;
-        }
-
-        AttachedItem.SetParent(HandBone); // 부모 설정도 동기화
-    }
-    else{
-        Debug.LogWarning("AttachedItem을 찾을 수 없습니다. 아이템이 아직 동기화되지 않았을 수 있습니다.");
-    }
-    }
 
     public void Move(Vector2 movementInput){
-        Vector3 direction = new Vector3(
-            movementInput.x,
-            0f,
-            movementInput.y
-        );
+        if (!_rigidbody || _rigidbody.isKinematic) return;
+        Vector2 horizontal = Vector2.ClampMagnitude(movementInput, 1f) * _speed;
+        _rigidbody.linearVelocity = new Vector3(horizontal.x, _rigidbody.linearVelocity.y, horizontal.y);
+        if (_animator && _animator.runtimeAnimatorController) UpdateAnimation();
     }
 
     public void Look(Vector3 targetPosition){
@@ -166,7 +122,7 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IMovable, IAimable, IPrimar
 
     }
 
-    public void UpdateAnimation(PlayerController controller){
+    public void UpdateAnimation(){
         Vector3 localVelocity = transform.InverseTransformDirection(_rigidbody.linearVelocity);
         float forwardSpeed = localVelocity.z;
         float lateralSpeed = localVelocity.x;
@@ -175,14 +131,4 @@ public class PlayerBase : MonoBehaviourPunCallbacks, IMovable, IAimable, IPrimar
     }
 
     #endregion Public Methods
-
-    private void FixedUpdate(){
-        /*
-        if(_rigidbody == null) return;
-        if (!photonView.IsMine){
-            _rigidbody.position = Vector3.MoveTowards(_rigidbody.position, _networkPosition, Time.fixedDeltaTime);
-            _rigidbody.rotation = Quaternion.RotateTowards(_rigidbody.rotation, _networkRotation, Time.fixedDeltaTime * 100.0f);
-        }
-        */
-    }
 }

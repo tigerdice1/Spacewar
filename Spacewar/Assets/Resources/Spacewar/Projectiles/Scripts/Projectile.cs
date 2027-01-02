@@ -1,20 +1,22 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Photon.Pun;
-using Photon.Realtime;
+using UnityEngine.Serialization;
 
-public class Projectile : MonoBehaviourPunCallbacks
+public class Projectile : MonoBehaviour
 {
     [SerializeField]
     protected ShipBase _ownerShip;
     [SerializeField]
+    [FormerlySerializedAs("_projectileVelocity")]
     protected float _launchForceMultiplier;
     [SerializeField]
+    [FormerlySerializedAs("_projectileDamage")]
     protected float _damage;
     protected bool _isLaunched;
 
     [SerializeField]
+    [FormerlySerializedAs("_destoryTimer")]
     protected float _lifetimeSeconds;
 
     protected float _elapsedSeconds;
@@ -22,12 +24,12 @@ public class Projectile : MonoBehaviourPunCallbacks
     protected Rigidbody _rigidbody;
 
     public ShipBase OwnerShip{
-        set =>  value = _ownerShip;
+        set => _ownerShip = value;
         get => _ownerShip;
     }
 
     public float ProjectileDamage{
-        set =>  value = _damage;
+        set => _damage = value;
         get => _damage;
     }
     protected void Initialize(){
@@ -39,23 +41,10 @@ public class Projectile : MonoBehaviourPunCallbacks
     private void OnCollisionEnter(Collision other) {
 
     }
-    [PunRPC]
-    protected void DestroyProjectile(){
-        if(photonView.IsMine){
-            PhotonNetwork.Destroy(gameObject);
-        }
-        else{
-            RequestDestroyProjectile();
-        }
+    protected void DestroyProjectile() {
+        Destroy(gameObject);
     }
 
-    protected void RequestDestroyProjectile(){
-        PhotonView targetPhotonView = gameObject.GetComponent<PhotonView>();
-        if (targetPhotonView != null){
-            // 해당 오브젝트의 소유자에게 "DestroyProjectile" RPC 호출
-            targetPhotonView.RPC("DestroyProjectile", RpcTarget.AllBuffered);
-        }
-    }
     // Start is called before the first frame update
     protected virtual void Start(){
         Initialize(); 
